@@ -24,3 +24,18 @@ body.compact .topbar{background:#080e20}body.compact .main-nav a:last-child{disp
 @media(max-width:1050px){body.compact .game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.realm-card{min-height:210px}}
 @media(max-width:700px){.realm-card{min-height:165px}.realm-name{font-size:16px}.game-art{height:120px}body.compact .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.compact .games-section{padding:35px 16px}body.compact .games-heading h2{font-size:26px}}
 @media(max-width:430px){body.compact .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Main Kingdom artwork integration */
+.hero{
+ background-image:linear-gradient(90deg,rgba(7,13,31,.94) 0%,rgba(8,15,34,.83) 29%,rgba(8,15,34,.22) 58%,rgba(8,15,34,.06) 100%),linear-gradient(0deg,rgba(7,13,31,.62),transparent 36%),url("./assets/everdream-kingdom-main.webp");
+ background-size:cover;
+ background-position:center 48%;
+}
+.hero-art{display:none}
+.hero-copy{max-width:540px;text-shadow:0 2px 16px rgba(0,0,0,.38)}
+.hero-description{color:#e0e4eb}
+.hero .eyebrow{color:#f1d99f}
+.hero h1{font-size:clamp(48px,5.3vw,76px)}
+.hero-actions .primary-button{box-shadow:0 0 28px rgba(239,207,139,.3)}
+.world-section{background:linear-gradient(180deg,#0b1227 0%,#101a32 100%)}
+@media(max-width:900px){.hero{background-position:58% center;min-height:660px}.hero-copy{max-width:520px}}
+@media(max-width:600px){.hero{background-position:61% center;min-height:680px}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,13,31,.83),rgba(7,13,31,.35));pointer-events:none}.hero-copy{position:relative;z-index:2}}
