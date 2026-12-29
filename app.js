@@ -30,14 +30,24 @@ const games=[
 ];
 let lang=localStorage.getItem("everdream-language")||"zh";let mode=localStorage.getItem("everdream-mode")||"standard";let filter="all";
 const t=k=>copy[lang][k]||k;
-function applyPrefs(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.body.classList.toggle("compact",mode==="compact");document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(copy[lang][k])el.textContent=t(k)});document.getElementById("languageToggle").textContent=lang==="zh"?"EN":"中文";document.getElementById("modeToggle").querySelector("[data-i18n]").textContent=t(mode==="standard"?"modeStandard":"modeCompact");document.getElementById("gameSearch").placeholder=lang==="zh"?"搜索游戏名称":"Search games";renderRealms();renderFilters();renderGames()}
-function renderRealms(){document.getElementById("realmGrid").innerHTML=realms.map(r=>`<a class="realm-card" href="#games" data-category="${r[4]}" data-symbol="${r[3]}" style="--realm-a:${r[5]};--realm-b:${r[6]};--realm-glow:${r[7]}"><span class="realm-number">${r[0]} / REALM</span><span><span class="realm-name">${lang==="zh"?r[1]:r[2]}</span><br/><span class="realm-en">${lang==="zh"?r[2]:r[1]}</span></span><span class="realm-arrow">↗</span></a>`).join("");document.querySelectorAll(".realm-card").forEach(el=>el.addEventListener("click",()=>{filter=el.dataset.category;renderFilters();renderGames()}))}
+function applyPrefs(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.body.classList.toggle("compact",mode==="compact");document.getElementById("modeToggle").setAttribute("aria-pressed",String(mode==="compact"));document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(copy[lang][k])el.textContent=t(k)});document.getElementById("languageToggle").textContent=lang==="zh"?"EN":"中文";document.getElementById("modeToggle").querySelector("[data-i18n]").textContent=t(mode==="standard"?"modeStandard":"modeCompact");document.getElementById("gameSearch").placeholder=lang==="zh"?"搜索游戏名称":"Search games";document.querySelector(".games-heading h2").textContent=mode==="compact"?(lang==="zh"?"游戏收藏馆":"Game Collection"):t("libraryTitle");document.querySelector(".games-heading>p").style.display=mode==="compact"?"none":"";renderRealms();renderFilters();renderGames()}
+function renderRealms(){
+ const root=document.getElementById("realmGrid");
+ root.innerHTML=realms.map((r,i)=>
+  '<a class="realm-card" href="#games" data-category="' + r[4] + '" style="--realm-a:' + r[5] + ';--realm-b:' + r[6] + ';--realm-glow:' + r[7] + '">' +
+  '<span class="realm-art"><img src="./assets/realm-island.svg" alt="" style="filter:hue-rotate(' + (i*31) + 'deg) saturate(1.08)"/></span>' +
+  '<span class="realm-number">' + r[0] + ' / REALM</span>' +
+  '<span class="realm-copy"><span class="realm-name">' + (lang==="zh"?r[1]:r[2]) + '</span><span class="realm-en">' + (lang==="zh"?r[2]:r[1]) + '</span></span><span class="realm-arrow">↗</span></a>'
+ ).join("");
+ root.querySelectorAll(".realm-card").forEach(el=>el.addEventListener("click",()=>{filter=el.dataset.category;renderFilters();renderGames()}));
+}
 const categories=["all","puzzle","simulation","adventure","creative","mystery","strategy","arcade","word","music","party"];
 function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>`<button class="filter-button ${filter===c?"active":""}" data-filter="${c}">${t(c)}</button>`).join("");document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;renderFilters();renderGames()}))}
-function renderGames(){const q=document.getElementById("gameSearch").value.trim().toLowerCase();const list=games.filter(g=>(filter==="all"||g[3]===filter)&&(!q||(g[1]+g[2]).toLowerCase().includes(q)));document.getElementById("gameGrid").innerHTML=list.map((g,i)=>`<button class="game-card" data-game="${g[0]}" style="text-align:left;color:inherit;--game-a:${g[5]};--game-b:${g[6]};--game-glow:${g[7]}"><span class="game-art" data-glyph="${g[4]}"><span class="game-status">${t("coming")}</span></span><span class="game-meta"><span><span class="game-title">${lang==="zh"?g[1]:g[2]}</span><br/><span class="game-category">${t(g[3])}</span></span><span class="game-number">${String(games.indexOf(g)+1).padStart(2,"0")}</span></span></button>`).join("");document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>showToast(t("toast"))))}
-let toastTimer;function showToast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
-document.getElementById("languageToggle").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem("everdream-language",lang);applyPrefs()});
-document.getElementById("modeToggle").addEventListener("click",()=>{mode=mode==="standard"?"compact":"standard";localStorage.setItem("everdream-mode",mode);applyPrefs()});
-document.getElementById("gameSearch").addEventListener("input",renderGames);
-document.getElementById("menuToggle").addEventListener("click",()=>document.querySelector(".main-nav").classList.toggle("open"));
-applyPrefs();
+function renderGames(){
+ const q=document.getElementById("gameSearch").value.trim().toLowerCase();
+ const list=games.filter(g=>(filter==="all"||g[3]===filter)&&(!q||(g[1]+g[2]).toLowerCase().includes(q)));
+ document.getElementById("gameGrid").innerHTML=list.map(g=>
+  '<button class="game-card" data-game="' + g[0] + '" style="--game-a:' + g[5] + ';--game-b:' + g[6] + ';--game-glow:' + g[7] + '"><span class="game-art"><img src="./assets/game-island.svg" alt="" style="filter:hue-rotate(' + (games.indexOf(g)*27) + 'deg) saturate(1.15)"/><span class="game-glyph">' + g[4] + '</span><span class="game-status">' + t("coming") + '</span></span><span class="game-meta"><span class="game-title">' + (lang==="zh"?g[1]:g[2]) + '</span><span class="game-category">' + t(g[3]) + '</span></span></button>'
+ ).join("");
+ document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>showToast(t("toast"))));
+}
