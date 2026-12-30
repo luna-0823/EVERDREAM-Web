@@ -73,6 +73,38 @@ jobs:
           if "everdream-language" not in text:
               raise SystemExit("Could not apply shared language bridge to Chinese Ludo")
           text += "\nwindow.addEventListener('storage', function(event) { if (event.key === 'everdream-language' && (event.newValue === 'zh' || event.newValue === 'en')) { gameSettings.language = event.newValue; updateLanguage(); } });\n"
+          # Robust start flow: provide a valid default and bind the button directly.
+          text += """
+          // EVERDREAM reliable start-button binding.
+          (function() {
+              const startBtn = document.getElementById('startGameBtn');
+              const overlay = document.getElementById('playerSelectOverlay');
+              const firstChoice = document.querySelector('.player-option-btn[data-players="2"]');
+              if (!selectedPlayerConfig && firstChoice) {
+                  firstChoice.classList.add('selected');
+                  selectedPlayerConfig = {
+                      count: 2,
+                      colors: (firstChoice.dataset.colors || 'red,yellow').split(',')
+                  };
+              }
+              if (startBtn) {
+                  startBtn.disabled = false;
+                  startBtn.removeAttribute('disabled');
+                  startBtn.onclick = function(event) {
+                      if (event) { event.preventDefault(); event.stopPropagation(); }
+                      if (!selectedPlayerConfig) {
+                          selectedPlayerConfig = {count:2, colors:['red','yellow']};
+                      }
+                      startGame();
+                      if (overlay && overlay.style.display !== 'none') {
+                          overlay.style.display = 'none';
+                          initGame();
+                      }
+                      return false;
+                  };
+              }
+          })();
+          """
           ludo.write_text(text, encoding="utf-8")
 
           rhythm = Path("_site/vendor/rhythm-game")
@@ -429,6 +461,9 @@ jobs:
           grep -q 'function chooseAIPiece' _site/vendor/chinese-ludo/ludo.js
           grep -q 'aiOpponentToggle' _site/vendor/chinese-ludo/game.html
           grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
+          grep -q 'EVERDREAM reliable start-button binding' _site/vendor/chinese-ludo/ludo.js
+          grep -q "startBtn.onclick = function(event)" _site/vendor/chinese-ludo/ludo.js
+          grep -q "selectedPlayerConfig = {count:2, colors:\['red','yellow'\]}" _site/vendor/chinese-ludo/ludo.js
           grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
           grep -q 'playerSelectOverlay' _site/vendor/chinese-ludo/game.html
           grep -q 'player-select-modal' _site/vendor/chinese-ludo/game.html
