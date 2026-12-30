@@ -26,7 +26,7 @@ const zhPhrases=[
 ];
 function localizeDescription(text){
  let out=String(text||"");
- for(const pair of zhPhrases)out=out.replace(new RegExp(pair[0].replace(/[.*+?^${}()|[\]\\]/g,"\\const gameNameZh={"2048":"魔法2048","sudoku":"水晶数独","memory":"记忆秘境","reversi":"王国棋院","reactiontest":"极速反应","wordle":"神谕猜词"};"),"gi"),pair[1]);
+ for(const pair of zhPhrases)out=out.split(pair[0]).join(pair[1]);
  return out;
 }
 
