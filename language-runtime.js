@@ -9,7 +9,7 @@ let lang=localStorage.getItem(KEY)==="en"?"en":"zh";
 const originalNodes=new WeakMap();
 const originalAttrs=new WeakMap();
 const cache=new Map();
-let queue=[],running=0,scheduled=false,failed=0,batchMode=true,baseVisibility="";
+let queue=[],running=0,scheduled=false,failed=0,batchMode=true,overlay=null;
 const MAX_WORKERS=3;
 const excluded="SCRIPT,STYLE,NOSCRIPT,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,KBD,SAMP";
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
@@ -45,11 +45,18 @@ function translateRemote(text,target){
 function enqueue(text,target,apply){
  const cached=getCached(text,target);
  if(cached!==null){apply(cached);return;}
- if(batchMode&&document.body){if(!baseVisibility)baseVisibility=document.body.style.visibility||"visible";document.body.style.visibility="hidden";}
+ if(batchMode)showLanguageOverlay();
  if(queue.some(x=>x.text===text&&x.target===target)){queue.find(x=>x.text===text&&x.target===target).callbacks.push(apply);return;}
  queue.push({text,target,callbacks:[apply]});pump();
 }
-function finishBatch(){if(batchMode&&queue.length===0&&running===0){if(document.body)document.body.style.visibility=baseVisibility||"visible";batchMode=false;}}
+function showLanguageOverlay(){
+ if(overlay||!document.body)return;
+ overlay=document.createElement("div");overlay.id="everdream-language-loading";
+ overlay.textContent=lang==="zh"?"正在统一页面语言…":"Applying your language…";
+ Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483647",display:"grid",placeItems:"center",background:"rgba(8,14,30,.94)",color:"#f4e6c2",font:"500 15px system-ui,sans-serif",letterSpacing:".04em",textAlign:"center",padding:"24px"});
+ document.body.appendChild(overlay);
+}
+function finishBatch(){if(batchMode&&queue.length===0&&running===0){if(overlay){overlay.remove();overlay=null;}batchMode=false;}}
 function pump(){
  while(running<MAX_WORKERS&&queue.length){
   const item=queue.shift();running++;
@@ -93,7 +100,7 @@ function scan(root){
 }
 function setLanguage(next){
  if(next!=="zh"&&next!=="en")return;
- lang=next;batchMode=true;baseVisibility=document.body?(document.body.style.visibility||"visible"):"visible";
+ lang=next;batchMode=true;
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  try{localStorage.setItem(KEY,lang);}catch(e){}
  translateTitle();
