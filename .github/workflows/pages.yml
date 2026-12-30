@@ -152,7 +152,7 @@ jobs:
           /* Explicitly preserve the player setup and board layers inside the iframe. */
           html,body{width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
           body{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
-          .player-select-overlay{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2000!important}
+          .player-select-overlay{visibility:visible;opacity:1;position:fixed;inset:0;width:100vw;height:100dvh;z-index:2000}
           .player-select-modal{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2001!important;max-width:min(500px,calc(100vw - 20px))!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important;box-sizing:border-box!important}
           .game-layout,.center-area,.board-container{visibility:visible}
           .board-container{position:relative!important;flex:0 0 auto}
@@ -432,6 +432,8 @@ jobs:
           grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
           grep -q 'playerSelectOverlay' _site/vendor/chinese-ludo/game.html
           grep -q 'player-select-modal' _site/vendor/chinese-ludo/game.html
+          if grep -q 'player-select-overlay{display:flex!important' _site/vendor/chinese-ludo/game.html; then echo 'Overlay must be hideable by startGame inline display:none'; exit 1; fi
+          grep -q "overlay.style.display = 'none'" _site/vendor/chinese-ludo/ludo.js
           grep -q 'class="game-layout"' _site/vendor/chinese-ludo/game.html
           grep -q 'id="boardImage"' _site/vendor/chinese-ludo/game.html
           grep -q "document.addEventListener('click'" _site/vendor/chinese-ludo/ludo.js
