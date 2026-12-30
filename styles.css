@@ -99,3 +99,16 @@ body.compact .topbar{background:#080e20}body.compact .main-nav a:last-child{disp
 .realm-card-enter{position:absolute;right:22px;top:50%;transform:translateY(-50%);font:11px var(--serif);letter-spacing:.12em;color:#f1dca8;opacity:0;transition:opacity .2s}
 .realm-island-card:hover .realm-card-enter{opacity:1}
 @media(max-width:720px){.realm-home{padding:34px 14px}.realm-home-grid{grid-template-columns:1fr;gap:12px}.realm-island-card{min-height:178px;padding:16px}.realm-card-bottom strong{font-size:23px}.realm-card-enter{opacity:1;top:auto;bottom:14px;transform:none}.realm-card-desc{max-width:75%}}
+
+/* Collision-free realm card footer */
+.realm-card-enter{position:static;display:block;align-self:flex-end;transform:none;opacity:.92;margin-top:12px;line-height:1.3;white-space:nowrap}
+.realm-island-card:hover .realm-card-enter{opacity:1}
+.realm-card-bottom{align-items:flex-end}
+.realm-card-desc{max-width:min(100%,420px)}
+@media(max-width:720px){
+ .realm-island-card{min-height:205px;padding:16px 16px 14px}
+ .realm-card-bottom{align-items:flex-end;gap:10px;padding-bottom:2px}
+ .realm-card-bottom>span:first-child{padding-right:0}
+ .realm-card-desc{max-width:100%;padding-right:0}
+ .realm-card-enter{margin-top:10px}
+}
