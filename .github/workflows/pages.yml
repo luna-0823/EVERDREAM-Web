@@ -142,6 +142,11 @@ jobs:
           test -f _site/vendor/flight-chess-source/LICENSE
           test -f _site/vendor/flight-chess-source/shared/engine.mjs
           test ! -f _site/vendor/flight-chess-source/frontend/.env
+          grep -q "window.location.href = .\\./game.html" _work/flight-chess-src/frontend/js/indexMain.js
+          test -f _site/vendor/flight-chess/game.html
+          test -f _site/vendor/flight-chess-source/LICENSE
+          test -f _site/vendor/flight-chess-source/shared/engine.mjs
+          test ! -f _site/vendor/flight-chess-source/frontend/.env
           test -f _site/vendor/hextris/LICENSE.md
           ! grep -q 'pagead2.googlesyndication.com' _site/vendor/hextris/index.html
           grep -q 'https://fonts.googleapis.com' _site/vendor/hextris/index.html
