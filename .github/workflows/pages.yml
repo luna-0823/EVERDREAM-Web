@@ -52,7 +52,7 @@ jobs:
             git -C "$dest" -c advice.detachedHead=false checkout --detach FETCH_HEAD
             rm -rf "$dest/.git"
           }
-          fetch_repo netmanfisher/chinese-ludo 0e5291fea3da2177744c9a07c6afdba1ef3a92bf _site/vendor/chinese-ludo
+          fetch_repo Hextris/hextris 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396 _site/vendor/hextris
           fetch_repo HossamBalaha/Pixel-Arcade 13aa3a0bcaadf2babe2d853faea4fd8829c68a38 _site/vendor/pixel-arcade
           fetch_repo ZhuangHT-1201/starlit-haven db57b44c75ebc3e8bd7afe53fa308d46d785e60a _site/vendor/starlit-haven
           fetch_repo ThePix/QuestJS 72fef6a7315b2d977d8b4f57c358a11ba85d765a _site/vendor/questjs
@@ -89,78 +89,14 @@ jobs:
           page = rhythm / "index.html"
           page.write_text(page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""'), encoding="utf-8")
 
-          # Keep the upstream Ludo board, rules and player-selection markup.
-          # Only add non-invasive mobile sizing and a deterministic start action.
-          ludo_html = Path("_site/vendor/chinese-ludo/game.html")
-          page_html = ludo_html.read_text(encoding="utf-8")
-          page_html = page_html.replace("</style>", """
-          html,body{max-width:100%;overflow-x:hidden}
-          @media(max-width:760px){
-            body{padding:8px}
-            .game-layout{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);gap:8px}
-            .center-area{grid-column:1;grid-row:1;width:100%;min-width:0}
-            .board-container{width:min(600px,calc(100vw - 24px));height:auto;aspect-ratio:1;margin:0 auto}
-            #boardImage{display:block;width:100%;height:100%;object-fit:contain}
-            .side-panel{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-            .side-panel.left{grid-row:2}.side-panel.right{grid-row:3}
-            .player-dice-panel{min-width:0;width:100%;padding:6px}
-            .message-panel{width:min(600px,calc(100vw - 24px));min-width:0}
-            .player-select-modal{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
-          }
-          """)
-          ludo_html.write_text(page_html, encoding="utf-8")
-
-          ludo = Path("_site/vendor/chinese-ludo/ludo.js")
-          text = ludo.read_text(encoding="utf-8")
-          text = text.replace("language: 'zh',  // 语言：zh=中文, en=英文", "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language")
-          text = text.replace("initPlayerSelect();", """initPlayerSelect();
-          (function() {
-              const buttons = document.querySelectorAll('.player-option-btn');
-              const startButton = document.getElementById('startGameBtn');
-              const defaultChoice = document.querySelector('.player-option-btn[data-players="2"][data-colors="red,yellow"]') || buttons[0];
-              if (defaultChoice) {
-                  buttons.forEach(button => button.classList.remove('selected'));
-                  defaultChoice.classList.add('selected');
-                  selectedPlayerConfig = {count:Number(defaultChoice.dataset.players || 2), colors:(defaultChoice.dataset.colors || 'red,yellow').split(',')};
-              }
-              window.startGame = function(event) {
-                  if (event) { event.preventDefault(); event.stopPropagation(); }
-                  const overlay = document.getElementById('playerSelectOverlay');
-                  const message = document.getElementById('gameMessage');
-                  try {
-                      if (!selectedPlayerConfig) selectedPlayerConfig = {count:2, colors:['red','yellow']};
-                      gameState.activePlayers = selectedPlayerConfig.colors.slice();
-                      gameState.currentPlayerIndex = 0;
-                      gameState.diceRolled = false;
-                      gameState.diceValue = 0;
-                      if (overlay) overlay.style.display = 'none';
-                      initGame();
-                  } catch (error) {
-                      if (overlay) overlay.style.display = 'none';
-                      if (message) message.textContent = '游戏初始化失败：' + (error && error.message ? error.message : String(error));
-                      console.error('EVERDREAM Flight Chess start failed', error);
-                  }
-                  return false;
-              };
-              if (startButton) { startButton.disabled = false; startButton.removeAttribute('disabled'); startButton.onclick = window.startGame; }
-          })();""")
-          text += """
-          window.addEventListener('message', function(event) {
-              if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) {
-                  gameSettings.language = event.data.language;
-                  updateLanguage();
-              }
-          });
-          """
-          ludo.write_text(text, encoding="utf-8")
           PY
 
       - name: Verify imported games and licenses
         shell: bash
         run: |
           set -euo pipefail
-          test -f _site/vendor/chinese-ludo/game.html
-          test -f _site/vendor/chinese-ludo/img/xxx.jpg
+          test -f _site/vendor/hextris/index.html
+          test -f _site/vendor/hextris/LICENSE.md
           test -f _site/vendor/pixel-arcade/index.html
           test -f _site/vendor/starlit-haven/index.html
           test -f _site/vendor/questjs/index.html
@@ -196,12 +132,10 @@ jobs:
               raise SystemExit(f"Unexpected Pixel Arcade category counts: {counts}")
           print(f"Verified {len(games)} games across five source categories: {counts}")
           PY
-          for f in chinese-ludo pixel-arcade starlit-haven questjs dollmaker murder-mystery rhythm-game basta-game; do
+          for f in hextris pixel-arcade starlit-haven questjs dollmaker murder-mystery rhythm-game basta-game; do
             test -s "_site/vendor/$f/LICENSE" || test -s "_site/vendor/$f/LICENSE.md" || test -s "_site/vendor/$f/LICENCE"
           done
-          node --check _site/vendor/chinese-ludo/ludo.js
-          grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
-          node --check _site/vendor/chinese-ludo/ludo.js
+          node --check _site/vendor/hextris/js/main.js
           node --check _site/vendor/rhythm-game/scripts/song.js
           node --check _site/vendor/rhythm-game/scripts/script.js
           test ! -f _site/vendor/rhythm-game/media/music.mp3
