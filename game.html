@@ -185,7 +185,12 @@ function renderGuide(){
  const copy=guideCopy(),labels=lang==="zh"?{kicker:"HOW TO PLAY · 玩法指南",goal:"游戏目标",controls:"操作方式",steps:"玩法流程",tip:"小提示",close:"我知道了",lead:"开始游戏前，先了解目标和基本操作。你可以随时关闭这份说明。"}:{kicker:"HOW TO PLAY",goal:"Objective",controls:"Controls",steps:"How to play",tip:"Tips",close:"Got it",lead:"Learn the objective and basic controls before you begin. You can close this guide at any time."};
  $("#gameGuideKicker").textContent=labels.kicker;$("#gameGuideTitle").textContent=currentTitle();$("#gameGuideLead").textContent=labels.lead;
  $("#gameGuideGoalLabel").textContent=labels.goal;$("#gameGuideControlsLabel").textContent=labels.controls;$("#gameGuideStepsLabel").textContent=labels.steps;$("#gameGuideTipLabel").textContent=labels.tip;
- $("#gameGuideGoal").textContent=copy[0];$("#gameGuideControls").innerHTML="<li>"+copy[1]+"</li>";$("#gameGuideSteps").innerHTML="<li>"+copy[2]+"</li>";$("#gameGuideTip").textContent=copy[3];$("#confirmGameGuide").textContent=labels.close;$("#closeGameGuide").setAttribute("aria-label",lang==="zh"?"关闭玩法说明":"Close game guide");
+ let goalText=copy[0];
+ if(pixelMeta&&pixelMeta.description){
+  if(lang==="en")goalText=pixelMeta.description;
+  else if(window.EVERDREAM_I18N){const requestedLanguage=lang;window.EVERDREAM_I18N.translate(pixelMeta.description).then(translated=>{if(translated&&lang===requestedLanguage&&!$("#gameGuideDialog").hidden)$("#gameGuideGoal").textContent=translated;});}
+ }
+ $("#gameGuideGoal").textContent=goalText;$("#gameGuideControls").innerHTML="<li>"+copy[1]+"</li>";$("#gameGuideSteps").innerHTML="<li>"+copy[2]+"</li>";$("#gameGuideTip").textContent=copy[3];$("#confirmGameGuide").textContent=labels.close;$("#closeGameGuide").setAttribute("aria-label",lang==="zh"?"关闭玩法说明":"Close game guide");
 }
 function showGameGuide(){renderGuide();$("#gameGuideDialog").hidden=false;document.body.style.overflow="hidden";}
 function hideGameGuide(){$("#gameGuideDialog").hidden=true;document.body.style.overflow="";}
