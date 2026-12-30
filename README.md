@@ -51,3 +51,12 @@ The Pages workflow verifies:
 - the ten-realm catalogue pages and game player are present;
 - upstream license files are retained;
 - Flight Chess AI, language and responsive-board patches pass JavaScript syntax checks.
+
+
+## Unified Chinese / English language
+- One shared preference key (`everdream-language`) controls the homepage, all ten realm pages, the game player, the 3D preview and embedded same-origin game pages.
+- `language-runtime.js` translates visible DOM text, dynamic text updates, placeholders, titles and accessibility labels.
+- The language runtime uses the free public Google Translate web endpoint for text that is not already in the selected language. No paid API key or server is required. Only visible interface/game text is sent for translation; form input values are excluded.
+- The page waits for its initial visible-text translation batch before revealing the interface, avoiding a flash of the previous language.
+- Translation results are cached locally in the browser.
+- This is an online free-endpoint integration, not an offline translation model; the endpoint may rate-limit or change. Canvas-rendered text, text baked into images, and some game-specific content drawn outside the DOM require source-level localization and are not guaranteed by the DOM translator.
