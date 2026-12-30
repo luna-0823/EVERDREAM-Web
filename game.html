@@ -80,13 +80,15 @@ function translateFrame(){
    if(node.nodeType===3){
     if(!originalText.has(node))originalText.set(node,node.nodeValue);
     const original=originalText.get(node);
-    node.nodeValue=localize(original);
+    const translated=localize(original);
+    if(node.nodeValue!==translated)node.nodeValue=translated;
    }else if(node.nodeType===1){
     ["placeholder","title","aria-label","alt"].forEach(attr=>{
      if(node.hasAttribute(attr)){
       const store="data-everdream-original-"+attr;
       if(!node.hasAttribute(store))node.setAttribute(store,node.getAttribute(attr));
-      node.setAttribute(attr,localize(node.getAttribute(store)));
+      const translated=localize(node.getAttribute(store));
+      if(node.getAttribute(attr)!==translated)node.setAttribute(attr,translated);
      }
     });
     node.childNodes.forEach(walk);
