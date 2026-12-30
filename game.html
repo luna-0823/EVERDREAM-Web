@@ -69,9 +69,23 @@ body.game-shell .player-setup{flex:0 0 auto;max-width:min(680px,100%);max-height
  body.game-shell .play-description{font-size:10px}
 }
 
+
+body.game-shell .play-main{flex:1 1 0;max-height:none;max-width:none;margin:0}
+body.game-shell .player-setup{flex:0 1 auto;max-height:none;min-height:0;width:min(680px,100%)}
+.player-setup:not([hidden])+.frame-slot{display:none}
+.frame-slot{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+body.game-shell .vendor-frame{position:absolute;inset:0;width:100%;height:100%;transform-origin:top left}
+@media(max-height:480px){
+ body.game-shell .topbar,body.game-shell .play-description,body.game-shell .realm-tag{display:none}
+ body.game-shell .play-head>div{display:flex;align-items:center;gap:12px}
+ body.game-shell .play-head a{white-space:nowrap}
+ body.game-shell .play-head{flex-wrap:nowrap}
+ body.game-shell .play-head button{white-space:nowrap}
+ body.game-shell .play-meta h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 </style></head><body class="game-shell">
 <header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">✧</span><span>EVERDREAM</span></a><div class="toolbar"><button class="tool-button" id="languageToggle">EN</button></div></header>
-<main class="play-main"><div class="play-head"><div><a id="backLink" href="./index.html">← 返回十座岛屿</a><div class="play-meta"><span class="realm-tag" id="realmTag"></span><h1 id="gameTitle"></h1></div></div><button id="restartGame">重新开始</button></div><p class="play-description" id="gameDescription"></p><section id="playerSetup" class="player-setup" hidden></section><iframe class="vendor-frame" scrolling="no" id="gameFrame" title="EVERDREAM game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe><p class="vendor-note" id="vendorNote"></p></main>
+<main class="play-main"><div class="play-head"><div><a id="backLink" href="./index.html">← 返回十座岛屿</a><div class="play-meta"><span class="realm-tag" id="realmTag"></span><h1 id="gameTitle"></h1></div></div><button id="restartGame">重新开始</button></div><p class="play-description" id="gameDescription"></p><section id="playerSetup" class="player-setup" hidden></section><div class="frame-slot"><iframe class="vendor-frame" id="gameFrame" title="EVERDREAM game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe></div><p class="vendor-note" id="vendorNote"></p></main>
 <script src="./language-runtime.js"></script><script src="./vendor/pixel-arcade/js/catalog.js"></script>
 <script>
 (function(){
@@ -153,44 +167,65 @@ function launchConfigured(cfg){
 if(custom){let src=custom[5];$("#gameFrame").src=src;frameStarted=true;}
 else if(pixelMeta&&!setupModes[pixelId]){$("#gameFrame").src="./vendor/pixel-arcade/index.html?game="+encodeURIComponent(pixelId);frameStarted=true;}
 function installResponsiveGameFrame(){
- const frame=$("#gameFrame");
- if(!frame)return;
- let resizeTimer=0;
- const css=\`
- html,body{box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;min-height:100%!important;margin:0!important}
- *,*::before,*::after{box-sizing:border-box}
- img,video,svg,canvas{max-width:100%;height:auto}
- body{overflow:auto!important;overflow-x:hidden!important}
- #game,.game,.game-container,.game-wrapper,.game-board,.board,.container,.main-container,.app,.app-container{max-width:100%;min-width:0}
- canvas{display:block;max-width:100%!important;max-height:calc(100dvh - 12px)!important;object-fit:contain;touch-action:manipulation}
- button,input,select,textarea{max-width:100%;font-size:max(12px,1em)}
- @media(max-width:700px){body{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.container,.game-container,.game-wrapper,.main-container{width:100%!important;max-width:100%!important;padding-left:6px;padding-right:6px}}
- @media(orientation:landscape) and (max-height:560px){body{min-height:100dvh!important}.game-container,.game-wrapper,.game-board,.board{max-height:calc(100dvh - 8px)}canvas{max-height:calc(100dvh - 8px)!important}}
- \`;
- function apply(){
-  try{
-   const doc=frame.contentDocument,win=frame.contentWindow;
-   if(!doc||!doc.documentElement||!doc.body)return;
-   let viewport=doc.querySelector('meta[name="viewport"]');
-   if(!viewport){viewport=doc.createElement('meta');viewport.name='viewport';doc.head.appendChild(viewport);}
-   viewport.content='width=device-width,initial-scale=1,viewport-fit=cover';
-   let style=doc.getElementById('everdream-responsive-runtime');
-   if(!style){style=doc.createElement('style');style.id='everdream-responsive-runtime';style.textContent=css;doc.head.appendChild(style);}
-   doc.documentElement.style.width='100%';
-   doc.documentElement.style.maxWidth='100%';
-   doc.documentElement.style.overflowX='hidden';
-   doc.body.style.maxWidth='100%';
-   if(win.visualViewport&&!win.__everdreamViewportBound){win.__everdreamViewportBound=true;win.visualViewport.addEventListener('resize',schedule,{passive:true});}
-  }catch(error){console.warn('Responsive game frame could not be styled:',error);}
+ const frame=$("#gameFrame"),slot=frame.parentElement;
+ let observer, pending=0;
+ function fit(){
+  pending=0;
+  const width=slot.clientWidth,height=slot.clientHeight;
+  if(!width||!height)return;
+  // Scale the browsing context, keeping canvas coordinates and overlays together.
+  const minimum={
+   "dream-farm":[320,660],"starmoon-atelier":[400,500],
+   "rhythm-stars":[360,320],"skybound-flight":[340,320]
+  }[id]||[0,0];
+  const scale=Math.min(1,width/minimum[0],height/minimum[1]);
+  frame.style.width=Math.floor(width/scale)+"px";
+  frame.style.height=Math.floor(height/scale)+"px";
+  frame.style.transform="scale("+scale+")";
+  const doc=frame.contentDocument;
+  const stage=doc?.getElementById("game-stage");
+  if(!stage||!stage.offsetHeight)return;
+  const area=stage.parentElement;
+  // Read unscaled layout dimensions. Keep long instruction pages scrollable.
+  const x=(area.clientWidth-10)/Math.max(stage.offsetWidth,stage.scrollWidth);
+  const y=(area.clientHeight-10)/Math.max(stage.offsetHeight,stage.scrollHeight);
+  const zoom=Math.max(.1,Math.min(x,Math.max(.25,y),1.6));
+  stage.style.zoom=String(Math.floor(zoom*1000)/1000);
  }
- function schedule(){clearTimeout(resizeTimer);resizeTimer=setTimeout(apply,80);}
- frame.addEventListener('load',apply);
- window.addEventListener('resize',schedule,{passive:true});
- window.addEventListener('orientationchange',()=>setTimeout(apply,180),{passive:true});
- if(window.ResizeObserver){const observer=new ResizeObserver(schedule);observer.observe(frame);}
- return {refresh:apply};
+ function schedule(){
+  if(!pending)pending=requestAnimationFrame(fit);
+ }
+ frame.addEventListener("load",()=>{
+  observer?.disconnect();
+  const doc=frame.contentDocument;
+  if(!doc?.body)return;
+  const stage=doc.getElementById("game-stage");
+  if(stage){
+   const style=doc.createElement("style");
+   style.textContent=`
+    body:has(#game-view.active){height:100dvh;min-height:0;padding-top:0;overflow:hidden}
+    body:has(#game-view.active)>:is(.topbar,footer),#game-rails{display:none!important}
+    #game-view .game-body{padding:4px;min-height:0;align-items:safe center}
+    #game-stage{width:560px;max-width:none;flex:none;margin-block:auto;gap:8px}
+    #game-view .game-header{padding:3px 8px;overflow-x:auto}
+    #game-view .game-controls-bar{padding:3px;gap:4px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+    #game-view .game-controls-bar button{flex:none;padding:4px 8px}
+    @media(max-height:480px){
+     #game-view .game-header:not(:has(#game-variant-host>*)){display:none}
+    }
+   `;
+   doc.head.appendChild(style);
+   observer=new ResizeObserver(schedule);
+   observer.observe(stage);
+   observer.observe(stage.parentElement);
+  }
+  schedule();
+ });
+ new ResizeObserver(schedule).observe(slot);
+ window.addEventListener("resize",schedule);
+ schedule();
 }
-const responsiveGameFrame=installResponsiveGameFrame();
+installResponsiveGameFrame();
 
 $("#gameFrame").addEventListener("load",()=>{
  try{

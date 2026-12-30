@@ -50,7 +50,7 @@ function enqueue(text,target,apply){
  queue.push({text,target,callbacks:[apply]});pump();
 }
 function showLanguageOverlay(){
- if(overlay||!document.body)return;
+ if(overlay||!document.body||window!==window.top||document.body.classList.contains("game-shell"))return;
  overlay=document.createElement("div");overlay.id="everdream-language-loading";
  overlay.textContent=lang==="zh"?"正在统一页面语言…":"Applying your language…";
  Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483647",display:"grid",placeItems:"center",background:"rgba(8,14,30,.94)",color:"#f4e6c2",font:"500 15px system-ui,sans-serif",letterSpacing:".04em",textAlign:"center",padding:"24px"});
@@ -77,7 +77,7 @@ function translateTextNode(node){
  enqueue(original,target,result=>{
   if(!node.isConnected)return;
   if(result){if(node.nodeValue!==result)node.nodeValue=result;}
-  else if(node.isConnected)node.nodeValue=unavailable();
+  // Keep the original text on failure. Rewriting it would requeue the same request.
  });
 }
 function translateAttribute(el,attr){
