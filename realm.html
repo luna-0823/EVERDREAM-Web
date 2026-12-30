@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e20"><title>EVERDREAM · Realm</title><link rel="stylesheet" href="./styles.css"><style>
+.realm-page{max-width:1440px;margin:auto;padding:22px clamp(12px,4vw,56px) 60px}
+.realm-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:1px solid var(--line);padding:8px 0 18px}
+.realm-page-head h1{font:500 clamp(30px,4vw,48px) var(--serif);margin:6px 0}
+.realm-page-head p{color:var(--muted);font-size:12px;margin:0}
+.realm-page-tools{display:grid;grid-template-columns:minmax(180px,1fr) 170px 150px;gap:9px;margin:16px 0}
+.realm-page-tools input,.realm-page-tools select{min-width:0;width:100%;background:#121e35;border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:2px}
+.realm-game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.realm-catalog-card{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;background:#16233b;border:1px solid #ffffff14;transition:.18s}
+.realm-catalog-card:hover{border-color:#d9bd7a88;background:#1b2a44}
+.realm-catalog-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;background:#d6bc8017;color:#e6c98c;font-size:21px}
+.realm-catalog-copy{display:grid;gap:2px;min-width:0}
+.realm-catalog-copy strong{font:600 14px var(--serif);overflow-wrap:anywhere}
+.realm-catalog-copy small{font-size:10px;color:var(--muted);line-height:1.5}
+.realm-ai-tag{margin-left:auto;color:#a8d7c6;border:1px solid #82cbbb55;padding:2px 5px;font-size:9px;white-space:nowrap}
+.realm-count{color:var(--gold);font-size:11px;white-space:nowrap}
+@media(max-width:900px){.realm-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.realm-page{padding:16px 10px 40px}.realm-page-head{align-items:flex-start;flex-direction:column}.realm-page-tools{grid-template-columns:1fr 1fr}.realm-page-tools input{grid-column:1/-1}.realm-game-grid{grid-template-columns:1fr}.realm-catalog-card{padding:10px}.realm-catalog-copy strong{font-size:13px}}
+</style></head><body class="simple-hub">
+<header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">✧</span><span>EVERDREAM</span></a><div class="toolbar"><button class="tool-button" id="languageToggle">EN</button></div></header>
+<main class="realm-page"><a href="./index.html" id="backToRealms" class="text-link">← 返回十座岛屿</a><section class="realm-page-head"><div><p id="realmNumber" class="eyebrow">THE REALM</p><h1 id="realmTitle"></h1><p id="realmDescription"></p></div><div id="realmCount" class="realm-count"></div></section>
+<section class="realm-page-tools"><input id="gameSearch" type="search" placeholder="搜索本岛游戏"><select id="difficultyFilter"><option value="all">全部难度</option><option value="easy">简单</option><option value="medium">中等</option><option value="hard">困难</option></select><select id="playerFilter"><option value="all">全部人数</option><option value="single">单人</option><option value="either">支持双人</option></select></section>
+<section id="realmGameGrid" class="realm-game-grid"></section></main>
+<script src="./vendor/pixel-arcade/js/catalog.js"></script><script src="./realm.js"></script></body></html>
