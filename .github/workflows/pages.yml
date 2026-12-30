@@ -89,6 +89,14 @@ jobs:
           page = rhythm / "index.html"
           page.write_text(page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""'), encoding="utf-8")
 
+          # Hextris: remove upstream advertising and secure the external font URL.
+          hextris = Path("_site/vendor/hextris")
+          hex_page = hextris / "index.html"
+          hex_html = hex_page.read_text(encoding="utf-8")
+          hex_html = hex_html.replace('http://fonts.googleapis.com', 'https://fonts.googleapis.com')
+          hex_html = hex_html.replace('<script data-ad-client="ca-pub-9107422120987163" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>', '')
+          hex_page.write_text(hex_html, encoding="utf-8")
+
           PY
 
       - name: Verify imported games and licenses
@@ -97,6 +105,8 @@ jobs:
           set -euo pipefail
           test -f _site/vendor/hextris/index.html
           test -f _site/vendor/hextris/LICENSE.md
+          ! grep -q 'pagead2.googlesyndication.com' _site/vendor/hextris/index.html
+          grep -q 'https://fonts.googleapis.com' _site/vendor/hextris/index.html
           test -f _site/vendor/pixel-arcade/index.html
           test -f _site/vendor/starlit-haven/index.html
           test -f _site/vendor/questjs/index.html
