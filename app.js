@@ -1,53 +1,22 @@
-const copy={
-zh:{navWorld:"王国地图",navGames:"游戏大厅",navAbout:"关于王国",modeStandard:"普通模式",modeCompact:"简洁模式",heroEyebrow:"A WORLD BEYOND IMAGINATION",heroTitleA:"每一座岛屿",heroTitleB:"都是新的冒险",heroDescription:"穿越云海，探索失落的秘境。在永梦王国，每一次选择都将开启一段不同的旅程。",explore:"探索王国",browseGames:"浏览全部游戏",preview3D:"3D 岛屿预览",heroFootnote:"TEN REALMS · ENDLESS WAYS TO PLAY",artCaption:"浮于云端的永梦之境",scroll:"向下探索",worldEyebrow:"THE TEN REALMS",worldTitle:"十座岛屿，十种奇遇",worldIntro:"每一座岛屿都有自己的秘密。选择你的目的地，开始探索。",libraryEyebrow:"THE GAME COLLECTION",libraryTitle:"发现你的下一场游戏",libraryIntro:"每一款游戏都是王国的一段旅程。所有游戏拥有同等的探索与体验价值。",closingEyebrow:"YOUR STORY STARTS HERE",closingTitle:"王国的大门，始终为你敞开。",exploreAgain:"再次探索",search:"搜索游戏",all:"全部",puzzle:"益智解谜",simulation:"模拟经营",adventure:"冒险剧情",creative:"创意装扮",mystery:"推理游戏",strategy:"策略桌游",arcade:"反应竞技",word:"文字游戏",music:"音乐节奏",party:"多人派对",coming:"即将开放",toast:"这款游戏正在准备中，敬请期待。"},
-en:{navWorld:"World Map",navGames:"Game Library",navAbout:"About",modeStandard:"Standard",modeCompact:"Compact",heroEyebrow:"A WORLD BEYOND IMAGINATION",heroTitleA:"Every island",heroTitleB:"holds an adventure",heroDescription:"Cross the sea of clouds and uncover forgotten wonders. In Everdream, every choice opens a different journey.",explore:"Explore the Kingdom",browseGames:"Browse All Games",preview3D:"3D Island Preview",heroFootnote:"TEN REALMS · ENDLESS WAYS TO PLAY",artCaption:"A dreamland above the clouds",scroll:"SCROLL TO EXPLORE",worldEyebrow:"THE TEN REALMS",worldTitle:"Ten islands. Ten wondrous realms.",worldIntro:"Every island keeps its own secrets. Choose a destination and begin.",libraryEyebrow:"THE GAME COLLECTION",libraryTitle:"Find your next adventure",libraryIntro:"Every game is a journey in the kingdom. Each title has equal place in our collection.",closingEyebrow:"YOUR STORY STARTS HERE",closingTitle:"The gates of the kingdom are always open.",exploreAgain:"Explore Again",search:"Search games",all:"All",puzzle:"Puzzle",simulation:"Simulation",adventure:"Adventure",creative:"Creative",mystery:"Mystery",strategy:"Strategy",arcade:"Arcade",word:"Word",music:"Music",party:"Party",coming:"COMING SOON",toast:"This game is being prepared. Stay tuned."}
-};
-const realms=[
-["01","月光小镇","MOONLIGHT VILLAGE","✿","simulation","#427d77","#1b3150","#c0d9a0"],
-["02","智慧圣殿","TEMPLE OF WISDOM","◇","puzzle","#3a6885","#172a4e","#8dd4e3"],
-["03","星辰森林","STARLIGHT FOREST","✧","adventure","#345e62","#162744","#a4d8b7"],
-["04","星月衣坊","STARMOON ATELIER","❀","creative","#815d85","#352b58","#e4b6d6"],
-["05","迷雾档案馆","MIST ARCHIVES","⌑","mystery","#5b637d","#202642","#b9c5e8"],
-["06","王国棋院","ROYAL BOARD HALL","♜","strategy","#8b704e","#3a2d48","#e9cc91"],
-["07","闪电竞技场","LIGHTNING ARENA","ϟ","arcade","#496a91","#1b2b50","#9cd6ef"],
-["08","星语图书馆","STARLANGUAGE LIBRARY","✧","word","#6c5f91","#282c57","#d1b9f3"],
-["09","音律殿堂","MELODY PALACE","♫","music","#7b648f","#34284f","#e4b8d7"],
-["10","欢乐嘉年华","WONDER CARNIVAL","✺","party","#9a705e","#45304e","#f4c38e"]
-];
+const languageKey="everdream-language";
+let lang=localStorage.getItem(languageKey)||"zh";
+const labels={zh:{eyebrow:"THE KINGDOM OF ENDLESS PLAY",heading:"选择一款游戏，开始冒险",subheading:"十二款不同类型的小游戏，全部可以直接试玩。",search:"搜索游戏",all:"全部分类",puzzle:"益智解谜",simulation:"模拟经营",adventure:"冒险剧情",creative:"创意装扮",mystery:"推理游戏",strategy:"策略桌游",arcade:"反应竞技",word:"文字游戏",music:"音乐节奏",party:"多人派对",play:"开始游戏",count:"款游戏"},en:{eyebrow:"THE KINGDOM OF ENDLESS PLAY",heading:"Choose a game and begin",subheading:"Twelve different games, ready to play in your browser.",search:"Search games",all:"All categories",puzzle:"Puzzle",simulation:"Simulation",adventure:"Adventure",creative:"Creative",mystery:"Mystery",strategy:"Strategy",arcade:"Arcade",word:"Word",music:"Music",party:"Party",play:"Play",count:"games"}};
 const games=[
-["skybound-flight","天空竞速 · 飞行棋","Skybound Flight","party","✈","#315d79","#172b4e","#9dd9dc"],
-["crystal-sudoku","水晶数独","Crystal Sudoku","puzzle","▦","#397b83","#172d4c","#a6e5d7"],
-["arcane-2048","魔法2048","Arcane 2048","puzzle","✧","#6a5b9a","#25264e","#c7b8fa"],
-["memory-match","记忆秘境","Memory Match","arcade","❖","#426b88","#1c2c50","#a8d6e8"],
-["dream-farm","梦幻农场","Dream Farm","simulation","♧","#477c64","#1d3d42","#b4df9c"],
-["starlight-journey","星辰旅途","Starlight Journey","adventure","✦","#3b6586","#202c58","#b6d6f5"],
-["starmoon-atelier","星月衣坊","Starmoon Atelier","creative","❀","#805f8a","#3c2c5b","#edc2df"],
-["midnight-case","午夜档案","The Midnight Case","mystery","⌕","#5b6689","#242b4d","#c2c9e8"],
-["quick-reflex","极速反应","Quick Reflex","arcade","ϟ","#3d718d","#1b3152","#a6e6ef"],
-["word-oracle","神谕猜词","Word Oracle","word","✧","#77679a","#2d2c58","#d6c1ff"],
-["rhythm-stars","星音节拍","Rhythm Stars","music","♫","#805b89","#39264f","#efb8e6"],
-["wonder-party","欢乐派对","Wonder Party","party","✺","#98704f","#4b334d","#f3d19a"]
+["skybound-flight","天空竞速 · 飞行棋","Skybound Flight","party","✈","同设备轮流玩 / 电脑对战","Pass-and-play / AI opponent"],
+["crystal-sudoku","水晶数独","Crystal Sudoku","puzzle","▦","经典九宫格数字谜题","Classic 9×9 number puzzle"],
+["arcane-2048","魔法2048","Arcane 2048","puzzle","✧","合并数字，挑战2048","Merge tiles to reach 2048"],
+["memory-match","记忆秘境","Memory Match","arcade","❖","翻牌配对，考验记忆","Flip and match pairs"],
+["dream-farm","梦幻农场","Dream Farm","simulation","♧","播种、收获、经营农场","Plant, harvest and manage"],
+["starlight-journey","星辰旅途","Starlight Journey","adventure","✦","选择决定故事走向","Choices shape your story"],
+["starmoon-atelier","星月衣坊","Starmoon Atelier","creative","❀","自由搭配你的造型","Create your own outfit"],
+["midnight-case","午夜档案","The Midnight Case","mystery","⌕","搜集线索，找出真相","Find clues and solve the case"],
+["royal-reversi","王国棋院","Royal Board Hall","strategy","♜","双人黑白棋策略对弈","Two-player Reversi strategy"],
+["quick-reflex","极速反应","Quick Reflex","arcade","ϟ","测试你的反应速度","Test your reaction speed"],
+["word-oracle","神谕猜词","Word Oracle","word","字","有限次数猜出隐藏单词","Guess the hidden word"],
+["rhythm-stars","星音节拍","Rhythm Stars","music","♫","跟随节拍按键得分","Hit the beat and score"],
+["wonder-party","欢乐派对","Wonder Party","party","✺","多人轮流挑战派对题目","Pass-the-device party prompts"]
 ];
-let lang=localStorage.getItem("everdream-language")||"zh";let mode=localStorage.getItem("everdream-mode")||"standard";let filter="all";
-const t=k=>copy[lang][k]||k;
-function applyPrefs(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.body.classList.toggle("compact",mode==="compact");document.getElementById("modeToggle").setAttribute("aria-pressed",String(mode==="compact"));document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(copy[lang][k])el.textContent=t(k)});document.getElementById("languageToggle").textContent=lang==="zh"?"EN":"中文";document.getElementById("modeToggle").querySelector("[data-i18n]").textContent=t(mode==="standard"?"modeStandard":"modeCompact");document.getElementById("gameSearch").placeholder=lang==="zh"?"搜索游戏名称":"Search games";document.querySelector(".games-heading h2").textContent=mode==="compact"?(lang==="zh"?"游戏收藏馆":"Game Collection"):t("libraryTitle");document.querySelector(".games-heading>p").style.display=mode==="compact"?"none":"";renderRealms();renderFilters();renderGames()}
-function renderRealms(){
- const root=document.getElementById("realmGrid");
- root.innerHTML=realms.map((r,i)=>
-  '<a class="realm-card" href="#games" data-category="' + r[4] + '" style="--realm-a:' + r[5] + ';--realm-b:' + r[6] + ';--realm-glow:' + r[7] + '">' +
-  '<span class="realm-art"><img src="./assets/realm-island.svg" alt="" style="filter:hue-rotate(' + (i*31) + 'deg) saturate(1.08)"/></span>' +
-  '<span class="realm-number">' + r[0] + ' / REALM</span>' +
-  '<span class="realm-copy"><span class="realm-name">' + (lang==="zh"?r[1]:r[2]) + '</span><span class="realm-en">' + (lang==="zh"?r[2]:r[1]) + '</span></span><span class="realm-arrow">↗</span></a>'
- ).join("");
- root.querySelectorAll(".realm-card").forEach(el=>el.addEventListener("click",()=>{filter=el.dataset.category;renderFilters();renderGames()}));
-}
-const categories=["all","puzzle","simulation","adventure","creative","mystery","strategy","arcade","word","music","party"];
-function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>`<button class="filter-button ${filter===c?"active":""}" data-filter="${c}">${t(c)}</button>`).join("");document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;renderFilters();renderGames()}))}
-function renderGames(){
- const q=document.getElementById("gameSearch").value.trim().toLowerCase();
- const list=games.filter(g=>(filter==="all"||g[3]===filter)&&(!q||(g[1]+g[2]).toLowerCase().includes(q)));
- document.getElementById("gameGrid").innerHTML=list.map(g=>
-  '<button class="game-card" data-game="' + g[0] + '" style="--game-a:' + g[5] + ';--game-b:' + g[6] + ';--game-glow:' + g[7] + '"><span class="game-art"><img src="./assets/game-island.svg" alt="" style="filter:hue-rotate(' + (games.indexOf(g)*27) + 'deg) saturate(1.15)"/><span class="game-glyph">' + g[4] + '</span><span class="game-status">' + t("coming") + '</span></span><span class="game-meta"><span class="game-title">' + (lang==="zh"?g[1]:g[2]) + '</span><span class="game-category">' + t(g[3]) + '</span></span></button>'
- ).join("");
- document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>showToast(t("toast"))));
-}
+function render(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=labels[lang][el.dataset.i18n]);const search=document.getElementById("searchGames");search.placeholder=labels[lang].search;document.getElementById("languageToggle").textContent=lang==="zh"?"EN":"中文";const filter=document.getElementById("categoryFilter");const old=filter.value||"all";filter.innerHTML=["all","puzzle","simulation","adventure","creative","mystery","strategy","arcade","word","music","party"].map(k=>`<option value="${k}">${labels[lang][k]}</option>`).join("");filter.value=old;drawGames();}
+function drawGames(){const q=document.getElementById("searchGames").value.trim().toLowerCase();const cat=document.getElementById("categoryFilter").value;const items=games.filter(g=>(cat==="all"||g[3]===cat)&&(!q||(g[1]+g[2]+g[5]+g[6]).toLowerCase().includes(q)));document.getElementById("gameGrid").innerHTML=items.map(g=>`<a class="simple-game-card" href="./game.html?id=${g[0]}"><span class="simple-game-icon">${g[4]}</span><span><span class="simple-game-title">${lang==="zh"?g[1]:g[2]}</span><span class="simple-game-sub">${lang==="zh"?g[5]:g[6]}</span></span><span class="simple-game-arrow">→</span></a>`).join("");document.getElementById("gameCount").textContent=items.length+" "+labels[lang].count;}
+document.getElementById("languageToggle").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(languageKey,lang);render();});
+document.getElementById("searchGames").addEventListener("input",drawGames);document.getElementById("categoryFilter").addEventListener("change",drawGames);render();
