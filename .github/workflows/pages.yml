@@ -100,7 +100,7 @@ jobs:
           page_html = ludo_html.read_text(encoding="utf-8")
           page_html = page_html.replace(
               '<div class="player-options">',
-              '<label class="ai-opponent-option"><input id="aiOpponentToggle" type="checkbox" checked> <span id="aiOpponentLabel">加入电脑玩家</span></label>\\n            <div class="player-options">'
+              '<label class="ai-opponent-option"><input id="aiOpponentToggle" type="checkbox" checked> <span id="aiOpponentLabel">加入电脑玩家</span></label>\n            <div class="player-options">'
           )
           page_html = page_html.replace(
               '</style>',
@@ -143,35 +143,35 @@ jobs:
           )
           text = text.replace(
               "let selectedPlayerConfig = null;",
-              "let selectedPlayerConfig = null;\\nlet aiPlayers = new Set();"
+              "let selectedPlayerConfig = null;\nlet aiPlayers = new Set();"
           )
           text = text.replace(
               "        startGame: '开始游戏',",
-              "        startGame: '开始游戏',\\n        aiOpponent: '加入电脑玩家',\\n        computer: '电脑',"
+              "        startGame: '开始游戏',\n        aiOpponent: '加入电脑玩家',\n        computer: '电脑',"
           )
           text = text.replace(
               "        startGame: 'Start Game',",
-              "        startGame: 'Start Game',\\n        aiOpponent: 'Add computer opponent',\\n        computer: 'CPU',"
+              "        startGame: 'Start Game',\n        aiOpponent: 'Add computer opponent',\n        computer: 'CPU',"
           )
           text = text.replace(
               "    const pieceStyleLabel = document.getElementById('pieceStyleLabel');",
-              "    const aiLabel = document.getElementById('aiOpponentLabel');\\n    if (aiLabel) aiLabel.textContent = t('aiOpponent');\\n    const pieceStyleLabel = document.getElementById('pieceStyleLabel');"
+              "    const aiLabel = document.getElementById('aiOpponentLabel');\n    if (aiLabel) aiLabel.textContent = t('aiOpponent');\n    const pieceStyleLabel = document.getElementById('pieceStyleLabel');"
           )
           text = text.replace(
               "    gameState.activePlayers = selectedPlayerConfig.colors;",
-              "    gameState.activePlayers = selectedPlayerConfig.colors;\\n    aiPlayers = new Set();\\n    const aiToggle = document.getElementById('aiOpponentToggle');\\n    if (aiToggle && aiToggle.checked && selectedPlayerConfig.colors.length > 1) aiPlayers.add(selectedPlayerConfig.colors[1]);"
+              "    gameState.activePlayers = selectedPlayerConfig.colors;\n    aiPlayers = new Set();\n    const aiToggle = document.getElementById('aiOpponentToggle');\n    if (aiToggle && aiToggle.checked && selectedPlayerConfig.colors.length > 1) aiPlayers.add(selectedPlayerConfig.colors[1]);"
           )
           text = text.replace(
-              "    initGame();\\n}",
-              "    initGame();\\n    scheduleAIAction();\\n}"
+              "    initGame();\n}",
+              "    initGame();\n    scheduleAIAction();\n}"
           )
           text = text.replace(
               "    } else if (movable.length === 1) {",
-              "    } else if (aiPlayers.has(currentColor)) {\\n        setTimeout(() => movePiece(chooseAIPiece(currentColor, movable)), 650);\\n    } else if (movable.length === 1) {"
+              "    } else if (aiPlayers.has(currentColor)) {\n        setTimeout(() => movePiece(chooseAIPiece(currentColor, movable)), 650);\n    } else if (movable.length === 1) {"
           )
           text = text.replace(
               "enableCurrentPlayerDice();",
-              "enableCurrentPlayerDice();\\n    scheduleAIAction();"
+              "enableCurrentPlayerDice();\n    scheduleAIAction();"
           )
           text = text.replace(
               "function initGame() {",
@@ -191,7 +191,7 @@ jobs:
                   const projected = original < 0 ? 0 : original + gameState.diceValue;
                   let score = original < 0 ? 34 : projected;
                   const finish = FINISH_CHANNELS[color];
-                  if (projected === finish.total) score += 120;\\n                  else if (projected > finish.total) score -= 25;
+                  if (projected === finish.total) score += 120;\n                  else if (projected > finish.total) score -= 25;
                   piece.position = projected;
                   const target = getPieceCoordinates(color, index);
                   piece.position = original;
@@ -209,17 +209,17 @@ jobs:
           )
           text = text.replace(
               "function createPieceElement(color, index) {",
-              "function getBoardScale() { const scale = boardContainer.clientWidth / BOARD_SIZE; boardContainer.style.setProperty('--board-scale', scale); return scale; }\\n\\nfunction createPieceElement(color, index) {"
+              "function getBoardScale() { const scale = boardContainer.clientWidth / BOARD_SIZE; boardContainer.style.setProperty('--board-scale', scale); return scale; }\n\nfunction createPieceElement(color, index) {"
           )
           text = text.replace(
-              "    piece.style.left = coords.x + 'px';\\n    piece.style.top = coords.y + 'px';",
-              "    const scale = getBoardScale();\\n    piece.style.left = (coords.x * scale) + 'px';\\n    piece.style.top = (coords.y * scale) + 'px';"
+              "    piece.style.left = coords.x + 'px';\n    piece.style.top = coords.y + 'px';",
+              "    const scale = getBoardScale();\n    piece.style.left = (coords.x * scale) + 'px';\n    piece.style.top = (coords.y * scale) + 'px';"
           )
           text = text.replace(
-              "    element.style.left = (coords.x + offsetX) + 'px';\\n    element.style.top = (coords.y + offsetY) + 'px';",
-              "    const scale = getBoardScale();\\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
+              "    element.style.left = (coords.x + offsetX) + 'px';\n    element.style.top = (coords.y + offsetY) + 'px';",
+              "    const scale = getBoardScale();\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
           )
-          text += "\\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\\n"
+          text += "\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\n"
           ludo.write_text(text, encoding="utf-8")
           PY
 
