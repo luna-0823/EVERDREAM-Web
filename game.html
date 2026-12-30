@@ -112,7 +112,7 @@ function render(){
  $("#vendorNote").textContent=(lang==="zh"?"开源来源：":"Open-source source: ")+(custom?custom[6]:"Pixel Arcade · MIT");
  renderSetup();
 }
-$("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);render();translateFrame();};
+$("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);window.EVERDREAM_I18N&&window.EVERDREAM_I18N.setLanguage(lang);render();translateFrame();};
 $("#restartGame").onclick=()=>{if(pixelId&&setupModes[pixelId])launchConfigured(setupModes[pixelId]);else $("#gameFrame").contentWindow.location.reload();};
 function renderSetup(){
  const cfg=pixelId&&setupModes[pixelId],panel=$("#playerSetup"),frame=$("#gameFrame");
