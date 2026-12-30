@@ -57,6 +57,8 @@ function pump(){
  }
 }
 function targetLang(){return lang==="zh"?"zh":"en";}
+function unavailable(){return lang==="zh"?"翻译暂不可用":"Translation unavailable";}
+function translateTitle(){const title=document.title;if(!shouldTranslate(title))return;enqueue(title,targetLang(),result=>{if(result)document.title=result;else document.title=unavailable();});}
 function translateTextNode(node){
  if(!node||!node.parentElement||node.parentElement.closest(excluded+" ,[data-no-translate]"))return;
  if(!originalNodes.has(node))originalNodes.set(node,node.nodeValue);
@@ -66,7 +68,7 @@ function translateTextNode(node){
  enqueue(original,target,result=>{
   if(!node.isConnected)return;
   if(result){if(node.nodeValue!==result)node.nodeValue=result;}
-  else node.parentElement&&node.parentElement.setAttribute("data-translation-pending","true");
+  else if(node.isConnected)node.nodeValue=unavailable();
  });
 }
 function translateAttribute(el,attr){
@@ -75,7 +77,7 @@ function translateAttribute(el,attr){
  if(!(key in values))values[key]=el.getAttribute(attr)||"";
  const original=values[key];if(!shouldTranslate(original))return;
  enqueue(original,targetLang(),result=>{
-  if(result&&el.isConnected&&el.getAttribute(attr)!==result)el.setAttribute(attr,result);
+  if(el.isConnected){const value=result||unavailable();if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
  });
 }
 function scan(root){
@@ -92,6 +94,7 @@ function setLanguage(next){
  lang=next;
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  try{localStorage.setItem(KEY,lang);}catch(e){}
+ translateTitle();
  scan(document.body);
  document.dispatchEvent(new CustomEvent("everdream:language",{detail:{language:lang}}));
 }
@@ -99,8 +102,8 @@ window.EVERDREAM_I18N={get language(){return lang;},setLanguage,refresh:()=>scan
 window.addEventListener("storage",e=>{if(e.key===KEY)setLanguage(e.newValue);});
 window.addEventListener("message",e=>{if(e.data&&e.data.type==="EVERDREAM_LANGUAGE")setLanguage(e.data.language);});
 window.addEventListener("everdream:language-change",e=>setLanguage(e.detail&&e.detail.language));
-document.addEventListener("DOMContentLoaded",()=>scan(document.body));
-if(document.body)scan(document.body);
+document.addEventListener("DOMContentLoaded",()=>{translateTitle();scan(document.body);});
+if(document.body){translateTitle();scan(document.body);}
 if(document.documentElement){
  new MutationObserver(records=>records.forEach(record=>{
   if(record.type==="characterData")translateTextNode(record.target);
