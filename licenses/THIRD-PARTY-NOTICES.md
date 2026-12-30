@@ -30,7 +30,7 @@ EVERDREAM deploys the full 300-game Pixel Arcade catalogue plus seven additional
 - EVERDREAM's ten-island home, island pages, filters, language controls and responsive layouts are original integration code.
 - Game pages include an in-game Chinese/English switch and common UI translation bridge.
 - Pixel Arcade games tagged `ai` or `versus-ai` are marked in the catalogue. Reversi retains upstream positional AI.
-- Flight Chess includes an additional local heuristic AI opponent.
+- Skybound Flight / Chinese Ludo has been removed. Hextris is deployed in Lightning Arena under GPL-3.0.
 - Rhythm Stars does not redistribute its upstream commercial music; the build removes that file and uses an original generated timing chart.
 
 ## License and media rights
