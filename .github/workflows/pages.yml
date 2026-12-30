@@ -170,8 +170,8 @@ jobs:
               "    } else if (aiPlayers.has(currentColor)) {\\n        setTimeout(() => movePiece(chooseAIPiece(currentColor, movable)), 650);\\n    } else if (movable.length === 1) {"
           )
           text = text.replace(
-              "    enableCurrentPlayerDice();\\n}",
-              "    enableCurrentPlayerDice();\\n    scheduleAIAction();\\n}"
+              "enableCurrentPlayerDice();",
+              "enableCurrentPlayerDice();\\n    scheduleAIAction();"
           )
           text = text.replace(
               "function initGame() {",
@@ -191,7 +191,7 @@ jobs:
                   const projected = original < 0 ? 0 : original + gameState.diceValue;
                   let score = original < 0 ? 34 : projected;
                   const finish = FINISH_CHANNELS[color];
-                  if (projected >= finish.total) score += 120;
+                  if (projected === finish.total) score += 120;\\n                  else if (projected > finish.total) score -= 25;
                   piece.position = projected;
                   const target = getPieceCoordinates(color, index);
                   piece.position = original;
