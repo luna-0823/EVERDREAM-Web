@@ -5,7 +5,7 @@ const realms=[
 {id:"forest",zh:"星辰森林",en:"Starlight Forest",typeZh:"冒险剧情",typeEn:"Adventure",symbol:"✦",tone:"forest",count:1,descZh:"走进奇幻世界，探索场景、故事与秘密。",descEn:"Explore fantasy places, stories and hidden secrets."},
 {id:"atelier",zh:"星月衣坊",en:"Starmoon Atelier",typeZh:"创意装扮",typeEn:"Creative Dress-up",symbol:"❀",tone:"atelier",count:1,descZh:"搭配服饰与配饰，创造自己的梦幻造型。",descEn:"Style outfits and accessories to create your own looks."},
 {id:"archive",zh:"迷雾档案馆",en:"Mist Archive",typeZh:"推理游戏",typeEn:"Mystery",symbol:"⌕",tone:"archive",count:1,descZh:"寻找证据、拼合线索，揭开谜案真相。",descEn:"Find evidence, connect clues and solve mysteries."},
-{id:"chess",zh:"王国棋院",en:"Kingdom Chess Hall",typeZh:"策略桌游",typeEn:"Strategy Board Games",symbol:"♜",tone:"chess",count:57,descZh:"棋类、卡牌与经典策略对局。",descEn:"Board games, cards and classic strategy."},
+{id:"chess",zh:"王国棋院",en:"Kingdom Chess Hall",typeZh:"策略桌游",typeEn:"Strategy Board Games",symbol:"♜",tone:"chess",count:58,descZh:"飞行棋、棋类、卡牌与经典策略对局。",descEn:"Aeroplane chess, board games, cards and classic strategy."},
 {id:"arena",zh:"闪电竞技场",en:"Lightning Arena",typeZh:"反应竞技",typeEn:"Arcade & Reflex",symbol:"ϟ",tone:"arena",count:64,descZh:"六角方块、动作、反应与街机挑战。",descEn:"Hextris, action, reflex and arcade challenges."},
 {id:"library",zh:"星语图书馆",en:"Starlit Library",typeZh:"文字游戏",typeEn:"Word & Quiz",symbol:"字",tone:"library",count:103,descZh:"文字谜题、猜词、知识问答与语言挑战。",descEn:"Word puzzles, guessing games, trivia and language challenges."},
 {id:"melody",zh:"音律殿堂",en:"Hall of Melody",typeZh:"音乐节奏",typeEn:"Music & Rhythm",symbol:"♫",tone:"melody",count:1,descZh:"跟随节奏谱，挑战你的节拍感与反应。",descEn:"Follow the beat and test your timing."},
