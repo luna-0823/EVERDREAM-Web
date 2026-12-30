@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f22"><title>EVERDREAM | 3D Island Preview</title>
+<link rel="stylesheet" href="./island-3d.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="preview-topbar"><a class="wordmark" href="./index.html"><span class="mark">✧</span> EVERDREAM</a><a class="back-link" href="./index.html">Back to the Kingdom <span>↗</span></a></header>
+<main class="preview-layout">
+<section class="intro-panel">
+<p class="eyebrow">REALTIME WORLD PREVIEW / 001</p>
+<h1>A Kingdom<br><em>Above the Clouds</em></h1>
+<p class="intro-copy">A first interactive study of EVERDREAM's floating-island art direction. Drag to orbit, scroll to zoom, and watch the island drift above the clouds.</p>
+<div class="legend"><span><i class="dot gold"></i> Hand-crafted geometry</span><span><i class="dot teal"></i> Image-textured terrain</span><span><i class="dot violet"></i> Animated atmosphere</span></div>
+<div class="control-row"><button id="resetView" type="button">Reset view</button><button id="autoRotate" type="button" aria-pressed="true">Auto rotate: on</button></div>
+<p class="technical-note">Prototype: procedural 3D meshes + an original EVERDREAM image texture. This is not yet a finished GLB asset.</p>
+</section>
+<section class="stage-wrap" aria-label="Interactive 3D floating island preview">
+<div class="stage-frame" id="stageFrame"><div class="stage-loading" id="stageLoading">Preparing the floating island...</div><canvas id="islandCanvas"></canvas><div class="stage-hud"><span>EVERDREAM / MAIN ISLAND</span><span>DRAG TO ROTATE · SCROLL TO ZOOM</span></div></div>
+<div class="fallback" id="fallback" hidden><img src="./assets/everdream-kingdom-main.webp" alt="EVERDREAM floating kingdom concept art"><p>Interactive 3D preview is unavailable in this browser. The original kingdom artwork is shown instead.</p></div>
+</section>
+</main>
+<script type="module" src="./island-3d.js"></script>
+</body></html>
