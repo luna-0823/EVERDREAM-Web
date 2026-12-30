@@ -237,6 +237,29 @@ jobs:
           test -f _site/vendor/murder-mystery/index.html
           test -f _site/vendor/rhythm-game/index.html
           test -f _site/vendor/basta-game/index.html
+          test -f _site/vendor/pixel-arcade/js/catalog.js
+          test -f _site/realm.html
+          test -f _site/realm.js
+          node --check _site/app.js
+          node --check _site/realm.js
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          source = Path("_site/vendor/pixel-arcade/js/catalog.js").read_text(encoding="utf-8")
+          match = re.search(r"var CATALOG = (\\[.*?\\]);\\s*if \\(global.GameRegistry", source, re.S)
+          if not match:
+              raise SystemExit("Pixel Arcade catalogue manifest was not found")
+          games = json.loads(match.group(1))
+          if len(games) != 300:
+              raise SystemExit(f"Expected 300 Pixel Arcade games, found {len(games)}")
+          counts = {}
+          for game in games:
+              counts[game["category"]] = counts.get(game["category"], 0) + 1
+          expected = {"logic":77,"word":57,"arcade":63,"strategy":57,"quiz":46}
+          if counts != expected:
+              raise SystemExit(f"Unexpected Pixel Arcade category counts: {counts}")
+          print(f"Verified {len(games)} games across five source categories: {counts}")
+          PY
           for f in chinese-ludo pixel-arcade starlit-haven questjs dollmaker murder-mystery rhythm-game basta-game; do
             test -s "_site/vendor/$f/LICENSE" || test -s "_site/vendor/$f/LICENSE.md" || test -s "_site/vendor/$f/LICENCE"
           done
