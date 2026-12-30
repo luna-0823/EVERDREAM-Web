@@ -83,7 +83,7 @@ function render(){
  renderSetup();
 }
 $("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);render();translateFrame();};
-$("#restartGame").onclick=()=>$("#gameFrame").contentWindow.location.reload();
+$("#restartGame").onclick=()=>{if(pixelId&&setupModes[pixelId])launchConfigured(setupModes[pixelId]);else $("#gameFrame").contentWindow.location.reload();};
 function renderSetup(){
  const cfg=pixelId&&setupModes[pixelId],panel=$("#playerSetup"),frame=$("#gameFrame");
  if(!cfg){panel.hidden=true;frame.style.display="block";return;}
@@ -103,7 +103,7 @@ function launchConfigured(cfg){
  panel.hidden=true;frame.style.display="block";
  if(frameStarted){frame.contentWindow.location.reload();}
  else{frame.src="./vendor/pixel-arcade/index.html?game="+encodeURIComponent(pixelId);frameStarted=true;}
- const apply=()=>{try{const doc=frame.contentDocument;if(!doc||!doc.body)return false;const b=doc.querySelector(cfg.selector+' [data-m="'+(chosenMode==="2p"?"2p":"ai")+'"]');if(b)b.click();if(cfg.difficulty){const d=doc.querySelector(cfg.difficulty+' [data-d="'+chosenDifficulty+'"]');if(d)d.click();}return !!b;}catch(e){return false;}};
+ const apply=()=>{if(cfg.kind==="local-only")return true;try{const doc=frame.contentDocument;if(!doc||!doc.body)return false;const b=doc.querySelector(cfg.selector+' [data-m="'+(chosenMode==="2p"?"2p":"ai")+'"]');if(b)b.click();if(cfg.difficulty){const d=doc.querySelector(cfg.difficulty+' [data-d="'+chosenDifficulty+'"]');if(d)d.click();}return !!b;}catch(e){return false;}};
  let tries=0;const timer=setInterval(()=>{tries++;if(apply()||tries>40)clearInterval(timer);},250);
 }
 if(custom){let src=custom[5];if(id==="skybound-flight")src+="?lang="+lang;$("#gameFrame").src=src;frameStarted=true;}
