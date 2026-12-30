@@ -127,25 +127,28 @@ function launchConfigured(cfg){
 }
 if(custom){let src=custom[5];if(id==="skybound-flight")src+="?lang="+lang;$("#gameFrame").src=src;frameStarted=true;}
 else if(pixelMeta&&!setupModes[pixelId]){$("#gameFrame").src="./vendor/pixel-arcade/index.html?game="+encodeURIComponent(pixelId);frameStarted=true;}
-function fitEmbeddedGame(){
- try{
-  const frame=$("#gameFrame"),doc=frame.contentDocument,body=doc&&doc.body,root=doc&&doc.documentElement;
-  if(!body||!root)return;
-  root.style.overflow="hidden";
-  body.style.overflow="visible";
-  body.style.transformOrigin="top center";
-  body.style.width="100%";body.style.margin="0 auto";
-  const width=Math.max(frame.clientWidth,1),height=Math.max(frame.clientHeight,1);
-  const naturalWidth=Math.max(body.scrollWidth,body.offsetWidth,root.scrollWidth,1);
-  const naturalHeight=Math.max(body.scrollHeight,body.offsetHeight,root.scrollHeight,1);
-  const scale=Math.min(1,width/naturalWidth,height/naturalHeight);
-  const applied=Math.max(.65,scale);
-  body.style.transform=scale<.995?"scale("+applied+")":"";
-  body.style.width="100%";
- }catch(e){}
-}
 $("#gameFrame").addEventListener("load",()=>{
- try{const frame=$("#gameFrame"),doc=frame.contentDocument;if(!doc.getElementById("everdream-language-runtime")){const script=doc.createElement("script");script.id="everdream-language-runtime";script.src=new URL("./language-runtime.js",location.href).href;script.onload=()=>{frame.contentWindow.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");fitEmbeddedGame();};doc.head.appendChild(script);}translateFrame();fitEmbeddedGame();setTimeout(fitEmbeddedGame,250);setTimeout(fitEmbeddedGame,800);}catch(e){}
+ try{
+  const frame=$("#gameFrame"),doc=frame.contentDocument;
+  frame.contentWindow.localStorage.setItem(key,lang);
+  if(id==="skybound-flight"){
+   // Flight Chess has its own native bilingual interface. Keep its layout untouched.
+   frame.contentWindow.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+   if(frame.contentWindow.gameSettings&&frame.contentWindow.updateLanguage){
+    frame.contentWindow.gameSettings.language=lang;
+    frame.contentWindow.updateLanguage();
+   }
+   return;
+  }
+  if(!doc.getElementById("everdream-language-runtime")){
+   const script=doc.createElement("script");
+   script.id="everdream-language-runtime";
+   script.src=new URL("./language-runtime.js",location.href).href;
+   script.onload=()=>frame.contentWindow.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+   doc.head.appendChild(script);
+  }
+  translateFrame();
+ }catch(e){console.error("EVERDREAM game frame initialization failed",e);}
 });
 render();
 })();
