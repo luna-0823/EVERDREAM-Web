@@ -1,35 +1,38 @@
 # EVERDREAM — The Kingdom of Endless Play
 
-A zero-cost, bilingual browser game collection hosted on GitHub Pages.
+A zero-cost bilingual browser game collection hosted on GitHub Pages.
 
 ## Play
-- Hub: https://luna-0823.github.io/EVERDREAM-Web/
-- Every catalogue card opens a playable browser game.
-- Language preference is shared between the hub and game pages using localStorage key `everdream-language`.
+https://luna-0823.github.io/EVERDREAM-Web/
 
-## First playable collection
-1. Skybound Flight — simplified flight chess, local pass-and-play or basic computer opponent.
-2. Crystal Sudoku — 9×9 number puzzle.
-3. Arcane 2048 — keyboard-controlled number merge.
-4. Memory Match — card matching.
-5. Dream Farm — local seed/harvest management.
-6. Starlight Journey — branching text adventure.
-7. Starmoon Atelier — outfit selection and local look save.
-8. Midnight Case — clue-based deduction.
-9. Royal Board Hall — two-player Reversi.
-10. Quick Reflex — five-round reaction test.
-11. Word Oracle — five-letter word guessing.
-12. Rhythm Stars — timing challenge.
-13. Wonder Party — pass-the-device party prompts.
+## Genre classification
+- **Puzzle:** Crystal Sudoku, Arcane 2048, Memory Match
+- **Simulation:** Dream Farm
+- **Adventure:** Starlight Journey
+- **Creative dress-up:** Starmoon Atelier
+- **Mystery:** Midnight Case
+- **Strategy board games:** Skybound Flight, Royal Board Hall
+- **Reaction arcade:** Quick Reflex
+- **Word games:** Word Oracle
+- **Music rhythm:** Rhythm Stars
+- **Local party:** Wonder Party
 
-The strategy category includes Royal Board Hall, so the current catalogue has 13 games. Complex games are first playable prototypes with explicitly simplified rules, not finished commercial-scale games.
+## Open-source integration
+GitHub Actions downloads pinned upstream commits and stages them under `vendor/` before publishing. The source/license manifest is in `licenses/THIRD-PARTY-NOTICES.md`.
 
-## Technical
-- Vanilla HTML/CSS/JavaScript; no server, paid API, login or paid assets.
-- GitHub Pages static hosting.
-- Browser localStorage for language and selected game progress.
-- No external game engine or WebGL dependency in the simple game hub.
+The integrated set includes:
+- Chinese Ludo — complete 2–4 player local board and traditional rules.
+- Pixel Arcade — Sudoku, 2048, Memory, Reversi, Reaction and Wordle modules.
+- Starlit Haven — floating-island farm simulation.
+- QuestJS — browser interactive-fiction engine and example.
+- DollMaker — canvas dress-up game.
+- Midnight Mystery — clue-driven browser mystery.
+- Rhythm game — MIT code with third-party soundtrack removed and replaced by an original timing chart.
+- BASTA — local multiplayer word-category party game.
 
-## Development
-Private source repository: https://github.com/luna-0823/EVERDREAM
-Public web repository: https://github.com/luna-0823/EVERDREAM-Web
+All sources are pinned to commits. No paid APIs, servers, accounts or purchased assets are used. Some upstream games use free public CDNs and require internet access.
+
+## Known limitations
+- Chinese Ludo upstream supports 2–4 local players; the upstream project does not include AI yet.
+- Some imported game content is English-only. EVERDREAM's launcher and game-shell controls support Chinese/English; upstream game-language support varies.
+- Imported games run in isolated frames to prevent CSS and JavaScript collisions.
