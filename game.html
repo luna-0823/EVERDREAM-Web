@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EVERDREAM - Play</title><link rel="stylesheet" href="./styles.css"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>EVERDREAM - Play</title><link rel="stylesheet" href="./styles.css"><style>
 html:has(body.game-shell),body.game-shell{height:100%;min-height:0;overflow:hidden}
-body.game-shell{display:flex;flex-direction:column}
+body.game-shell{display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.game-shell .topbar{height:54px;min-height:54px;flex:0 0 54px;position:relative;padding:0 clamp(12px,3vw,28px)}
 body.game-shell .play-main{height:calc(100dvh - 54px);min-height:0;max-height:calc(100dvh - 54px);padding:8px clamp(8px,2vw,20px);display:flex;flex-direction:column;overflow:hidden;gap:4px}
 body.game-shell .play-head{flex:0 0 auto;padding-bottom:6px;gap:8px}
