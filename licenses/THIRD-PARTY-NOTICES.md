@@ -5,7 +5,7 @@ EVERDREAM deploys the full 300-game Pixel Arcade catalogue plus seven additional
 | Games | Upstream project | Pinned commit | License | Notes |
 |---|---|---|---|---|
 | 300 mini-games: 77 logic, 57 word, 63 arcade, 57 strategy, 46 quiz | https://github.com/HossamBalaha/Pixel-Arcade | 13aa3a0bcaadf2babe2d853faea4fd8829c68a38 | MIT | Full catalogue manifest and 300 game scripts. Existing EVERDREAM Sudoku, 2048, Memory, Reversi, Reaction Test and Wordle entries use these catalogue games instead of duplicate implementations. |
-| Skybound Flight | https://github.com/netmanfisher/chinese-ludo | 0e5291fea3da2177744c9a07c6afdba1ef3a92bf | MIT | Complete 2–4 player board. EVERDREAM adds optional local heuristic AI, language bridge and responsive board scaling. |
+| Hextris | https://github.com/Hextris/hextris | 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396 | GPL-3.0 | HTML5 hexagonal puzzle; retain source and LICENSE.md when redistributing. |
 | Dream Farm | https://github.com/ZhuangHT-1201/starlit-haven | db57b44c75ebc3e8bd7afe53fa308d46d785e60a | MIT | Floating-island farming simulation. |
 | Starlight Journey | https://github.com/ThePix/QuestJS | 72fef6a7315b2d977d8b4f57c358a11ba85d765a | MIT | Interactive-fiction engine with upstream example. |
 | Starmoon Atelier | https://github.com/wolfderechter/DollMaker | 4fd5adcf48640e238401bb2b4dd75c3702be644c | MIT | Canvas dress-up game. |
@@ -19,8 +19,8 @@ EVERDREAM deploys the full 300-game Pixel Arcade catalogue plus seven additional
 - 星辰森林: Starlight Journey (1)
 - 星月衣坊: Starmoon Atelier (1)
 - 迷雾档案馆: Midnight Case (1)
-- 王国棋院: Pixel Arcade `strategy` (57) + Skybound Flight (1)
-- 闪电竞技场: Pixel Arcade `arcade` (63)
+- 王国棋院: Pixel Arcade `strategy` (57)
+- 闪电竞技场: Pixel Arcade `arcade` (63) + Hextris (1)
 - 星语图书馆: Pixel Arcade `word` (57) + `quiz` (46)
 - 音律殿堂: Rhythm Stars (1)
 - 欢乐嘉年华: Wonder Party (1)
