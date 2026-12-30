@@ -106,7 +106,7 @@ jobs:
           )
           page_html = page_html.replace(
               '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">',
-              '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">\\n                <button id="centerDiceControl" class="center-dice-control" type="button" aria-label="Roll dice"><span id="centerDiceLabel">红方掷骰</span><strong id="centerDiceValue">🎲</strong><small id="centerDiceHint">点击骰子</small></button>'
+              '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">\n                <button id="centerDiceControl" class="center-dice-control" type="button" aria-label="Roll dice"><span id="centerDiceLabel">红方掷骰</span><strong id="centerDiceValue">🎲</strong><small id="centerDiceHint">点击骰子</small></button>'
           )
           page_html = page_html.replace(
               '</style>',
@@ -316,12 +316,12 @@ jobs:
           if roll_old not in text:
               raise SystemExit("Could not locate original rollDice function for replacement")
           text = text.replace(roll_old, roll_new)
-          text = text.replace("let selectedPlayerConfig = null;", "let selectedPlayerConfig = null;\\nlet diceIsAnimating = false;")
-          text = text.replace("    if (rollBtn) rollBtn.disabled = false;", "    if (rollBtn) rollBtn.disabled = false;\\n    updateCenterDice();")
-          text = text.replace("    updateCurrentPlayer();\\n    updatePiecesStatus();", "    updateCurrentPlayer();\\n    updatePiecesStatus();\\n    updateCenterDice();")
-          text = text.replace("    if (currentPanel) currentPanel.classList.add('active');", "    if (currentPanel) currentPanel.classList.add('active');\\n    updateCenterDice();")
-          text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\\n    updateCenterDice();")
-          text = text.replace("window.addEventListener('message', function(event)", "document.addEventListener('DOMContentLoaded', function(){ const centre = document.getElementById('centerDiceControl'); if (centre) centre.addEventListener('click', function(){ rollDice(getCurrentPlayerColor()); }); });\\nwindow.addEventListener('message', function(event)")
+          text = text.replace("let selectedPlayerConfig = null;", "let selectedPlayerConfig = null;\nlet diceIsAnimating = false;")
+          text = text.replace("    if (rollBtn) rollBtn.disabled = false;", "    if (rollBtn) rollBtn.disabled = false;\n    updateCenterDice();")
+          text = text.replace("    updateCurrentPlayer();\n    updatePiecesStatus();", "    updateCurrentPlayer();\n    updatePiecesStatus();\n    updateCenterDice();")
+          text = text.replace("    if (currentPanel) currentPanel.classList.add('active');", "    if (currentPanel) currentPanel.classList.add('active');\n    updateCenterDice();")
+          text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\n    updateCenterDice();")
+          text = text.replace("window.addEventListener('message', function(event)", "document.addEventListener('DOMContentLoaded', function(){ const centre = document.getElementById('centerDiceControl'); if (centre) centre.addEventListener('click', function(){ rollDice(getCurrentPlayerColor()); }); });\nwindow.addEventListener('message', function(event)")
           text = text.replace(
               "function initGame() {",
               """function scheduleAIAction() {
