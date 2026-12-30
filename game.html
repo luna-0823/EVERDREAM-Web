@@ -207,6 +207,33 @@ function syncFrameLanguage(win){
   });
  }catch(e){}
 }
+function syncFrameLanguage(win){
+ try{
+  const doc=win.document;
+  win.localStorage.setItem(key,lang);
+  if(!doc.getElementById("everdream-language-runtime")){
+   const script=doc.createElement("script");
+   script.id="everdream-language-runtime";
+   script.src=new URL("./language-runtime.js",location.href).href;
+   script.onload=()=>{win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");syncChildFrames(win);};
+   doc.head.appendChild(script);
+  }else{
+   win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+   syncChildFrames(win);
+  }
+ }catch(e){}
+}
+function syncChildFrames(win){
+ try{
+  Array.from(win.document.querySelectorAll("iframe")).forEach(child=>{
+   if(!child.__everdreamLanguageHooked){
+    child.__everdreamLanguageHooked=true;
+    child.addEventListener("load",()=>{try{syncFrameLanguage(child.contentWindow);}catch(e){}});
+   }
+   try{if(child.contentDocument&&child.contentDocument.readyState==="complete")syncFrameLanguage(child.contentWindow);}catch(e){}
+  });
+ }catch(e){}
+}
 function translateFrame(){syncFrameLanguage($("#gameFrame").contentWindow);}
 
 function render(){
@@ -309,20 +336,7 @@ function installResponsiveGameFrame(){
 }
 installResponsiveGameFrame();
 
-$("#gameFrame").addEventListener("load",()=>{
- try{
-  const frame=$("#gameFrame"),doc=frame.contentDocument;
-  frame.contentWindow.localStorage.setItem(key,lang);
-  if(!doc.getElementById("everdream-language-runtime")){
-   const script=doc.createElement("script");
-   script.id="everdream-language-runtime";
-   script.src=new URL("./language-runtime.js",location.href).href;
-   script.onload=()=>frame.contentWindow.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-   doc.head.appendChild(script);
-  }
-  translateFrame();
- }catch(e){console.error("EVERDREAM game frame initialization failed",e);}
-});
+$("#gameFrame").addEventListener("load",()=>{syncFrameLanguage($("#gameFrame").contentWindow);});
 render();
 $("#openGameGuide").onclick=showGameGuide;
 $("#closeGameGuide").onclick=hideGameGuide;
