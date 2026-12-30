@@ -193,22 +193,6 @@ function currentTitle(){if(custom)return custom[lang==="zh"?1:2];if(pixelMeta)re
 function currentDesc(){if(custom)return custom[lang==="zh"?3:4];if(pixelMeta)return localizeGameDescription(pixelMeta.description||pixelMeta.name);return "";}
 function syncFrameLanguage(win){
  try{
-  win.localStorage.setItem(key,lang);
-  if(win!==window&&!win.document.getElementById("everdream-language-runtime")){
-   const script=win.document.createElement("script");
-   script.id="everdream-language-runtime";
-   script.src=new URL("./language-runtime.js",location.href).href;
-   script.onload=()=>win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-   win.document.head.appendChild(script);
-  }else win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-  Array.from(win.document.querySelectorAll("iframe")).forEach(child=>{
-   child.addEventListener("load",()=>{try{syncFrameLanguage(child.contentWindow);}catch(e){}},{once:true});
-   try{syncFrameLanguage(child.contentWindow);}catch(e){}
-  });
- }catch(e){}
-}
-function syncFrameLanguage(win){
- try{
   const doc=win.document;
   win.localStorage.setItem(key,lang);
   if(!doc.getElementById("everdream-language-runtime")){
