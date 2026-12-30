@@ -9,7 +9,7 @@ let lang=localStorage.getItem(KEY)==="en"?"en":"zh";
 const originalNodes=new WeakMap();
 const originalAttrs=new WeakMap();
 const cache=new Map();
-let queue=[],running=0,scheduled=false,failed=0;
+let queue=[],running=0,scheduled=false,failed=0,batchMode=true,baseVisibility="";
 const MAX_WORKERS=3;
 const excluded="SCRIPT,STYLE,NOSCRIPT,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,KBD,SAMP";
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
@@ -45,15 +45,17 @@ function translateRemote(text,target){
 function enqueue(text,target,apply){
  const cached=getCached(text,target);
  if(cached!==null){apply(cached);return;}
+ if(batchMode&&document.body){if(!baseVisibility)baseVisibility=document.body.style.visibility||"visible";document.body.style.visibility="hidden";}
  if(queue.some(x=>x.text===text&&x.target===target)){queue.find(x=>x.text===text&&x.target===target).callbacks.push(apply);return;}
  queue.push({text,target,callbacks:[apply]});pump();
 }
+function finishBatch(){if(batchMode&&queue.length===0&&running===0){if(document.body)document.body.style.visibility=baseVisibility||"visible";batchMode=false;}}
 function pump(){
  while(running<MAX_WORKERS&&queue.length){
   const item=queue.shift();running++;
   translateRemote(item.text,item.target).then(result=>item.callbacks.forEach(fn=>fn(result))).catch(()=>{
     failed++;item.callbacks.forEach(fn=>fn(null));
-  }).finally(()=>{running--;pump();});
+  }).finally(()=>{running--;pump();finishBatch();});
  }
 }
 function targetLang(){return lang==="zh"?"zh":"en";}
@@ -91,11 +93,12 @@ function scan(root){
 }
 function setLanguage(next){
  if(next!=="zh"&&next!=="en")return;
- lang=next;
+ lang=next;batchMode=true;baseVisibility=document.body?(document.body.style.visibility||"visible"):"visible";
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  try{localStorage.setItem(KEY,lang);}catch(e){}
  translateTitle();
  scan(document.body);
+ finishBatch();
  document.dispatchEvent(new CustomEvent("everdream:language",{detail:{language:lang}}));
 }
 window.EVERDREAM_I18N={get language(){return lang;},setLanguage,refresh:()=>scan(document.body),translate:text=>new Promise(resolve=>enqueue(String(text),targetLang(),resolve))};
@@ -103,7 +106,7 @@ window.addEventListener("storage",e=>{if(e.key===KEY)setLanguage(e.newValue);});
 window.addEventListener("message",e=>{if(e.data&&e.data.type==="EVERDREAM_LANGUAGE")setLanguage(e.data.language);});
 window.addEventListener("everdream:language-change",e=>setLanguage(e.detail&&e.detail.language));
 document.addEventListener("DOMContentLoaded",()=>{translateTitle();scan(document.body);});
-if(document.body){translateTitle();scan(document.body);}
+if(document.body){document.documentElement.lang=lang==="zh"?"zh-CN":"en";translateTitle();scan(document.body);finishBatch();}
 if(document.documentElement){
  new MutationObserver(records=>records.forEach(record=>{
   if(record.type==="characterData")translateTextNode(record.target);
