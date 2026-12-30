@@ -28,7 +28,7 @@ The 300 Pixel Arcade games are grouped using their upstream manifest categories:
 - arcade: 63 → Lightning Arena
 - word: 57 + quiz: 46 → Starlit Library
 
-Seven additional games fill the other realm experiences: Chinese Ludo, floating-island farm, interactive-fiction adventure, dress-up atelier, mystery investigation, rhythm challenge, and local party game. Existing games such as Sudoku, 2048, Memory, Reversi, Reaction Test and Wordle are not duplicated; they use their Pixel Arcade catalogue entries.
+Seven additional games fill the other realm experiences: Hextris, floating-island farm, interactive-fiction adventure, dress-up atelier, mystery investigation, rhythm challenge, and local party game. Existing games such as Sudoku, 2048, Memory, Reversi, Reaction Test and Wordle are not duplicated; they use their Pixel Arcade catalogue entries.
 
 ## Full game integration
 - Pixel Arcade upstream catalogue: 300 manifest entries and 300 corresponding game scripts, pinned to a fixed commit.
