@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
-<header class="preview-topbar"><a class="wordmark" href="./index.html"><span class="mark">✧</span> EVERDREAM</a><a class="back-link" href="./index.html">Back to the Kingdom <span>↗</span></a></header>
+<header class="preview-topbar"><a class="wordmark" href="./index.html"><span class="mark">✧</span> EVERDREAM</a><div class="preview-actions"><button id="languageToggle" class="back-link" type="button">中文</button><a class="back-link" href="./index.html">Back to the Kingdom <span>↗</span></a></div></header>
 <main class="preview-layout">
 <section class="intro-panel">
 <p class="eyebrow">REALTIME WORLD PREVIEW / 001</p>
@@ -22,5 +22,5 @@
 <div class="fallback" id="fallback" hidden><img src="./assets/everdream-kingdom-main.webp" alt="EVERDREAM floating kingdom concept art"><p>Interactive 3D preview is unavailable in this browser. The original kingdom artwork is shown instead.</p></div>
 </section>
 </main>
-<script type="module" src="./island-3d.js"></script>
+<script src="./language-runtime.js"></script><script>document.getElementById("languageToggle").addEventListener("click",function(){const next=localStorage.getItem("everdream-language")==="en"?"zh":"en";localStorage.setItem("everdream-language",next);window.EVERDREAM_I18N&&window.EVERDREAM_I18N.setLanguage(next);this.textContent=next==="zh"?"EN":"中文";});document.getElementById("languageToggle").textContent=localStorage.getItem("everdream-language")==="en"?"中文":"EN";</script><script type="module" src="./island-3d.js"></script>
 </body></html>
