@@ -8,34 +8,34 @@
 | 03 | 星辰森林 · Starlight Forest | 冒险剧情 | 星辰旅途 |
 | 04 | 星月衣坊 · Starmoon Atelier | 创意装扮 | 星月衣坊 |
 | 05 | 迷雾档案馆 · Mist Archive | 推理游戏 | 午夜档案 |
-| 06 | 王国棋院 · Kingdom Chess Hall | 策略桌游 | 天空竞速·飞行棋、王国棋院黑白棋 |
-| 07 | 闪电竞技场 · Lightning Arena | 反应竞技 | 极速反应 |
+| 06 | 王国棋院 · Kingdom Chess Hall | 策略桌游 | 王国棋院黑白棋 |
+| 07 | 闪电竞技场 · Lightning Arena | 反应竞技 | 六角方块及街机游戏 |
 | 08 | 星语图书馆 · Starlit Library | 文字游戏 | 神谕猜词 |
 | 09 | 音律殿堂 · Hall of Melody | 音乐节奏 | 星音节拍 |
 | 10 | 欢乐嘉年华 · Wonder Carnival | 多人派对 | 欢乐派对 |
 
+## Game replacement
+- Removed Skybound Flight / Chinese Ludo from the public catalogue and deployment pipeline.
+- Added Hextris to Lightning Arena.
+- Upstream: https://github.com/Hextris/hextris
+- Pinned commit: 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396
+- License: GNU GPL-3.0; retain the original license and source when redistributing.
+- Popularity selection: comparable release-download counts are not exposed for these browser-game repositories. GitHub stars are used as a popularity proxy. Hextris has approximately 2.4k stars. 2048 is already included in Pixel Arcade, so it is not duplicated.
+
 ## AI policy
 - Zero cost: no remote model API, no API key, no hosted inference.
-- Flight Chess: local heuristic opponent chooses a legal move, prioritising launch, exact finish and capture opportunities.
-- Reversi: retain upstream positional AI.
-- Other games are primarily solo/puzzle/creative/party experiences and do not need a fabricated AI opponent.
+- Reversi retains upstream positional AI.
+- Do not fabricate AI modes for games without an opponent mechanic.
 
-## Language policy
-- The EVERDREAM language preference is stored under `everdream-language` as `zh` or `en`.
-- The game wrapper always has a visible in-game language control.
-- Flight Chess reads the selected language from the query/localStorage and accepts postMessage updates; its own language dropdown remains available.
-- Other upstream games receive the shared preference and common UI text translation. Long narrative/game-specific strings may require per-game localization and are not falsely marked fully translated.
-
-## Responsive policy
+## Language and responsive policy
+- Shared language preference: `everdream-language`, values `zh` and `en`.
+- The game wrapper has a visible language control.
+- DOM-based game text receives the shared language runtime; canvas-rendered text may need source-level localization.
 - Realm catalogue uses two columns on desktop and one column on narrow screens.
-- Game wrapper fills the available viewport and preserves usable controls.
-- Flight Chess scales the board image and token coordinates together; side panels collapse under the board on smaller screens.
-- Imported games remain isolated in same-origin iframes to prevent style/script collisions.
+- Imported games remain isolated in same-origin iframes.
 
 ## Acceptance tests
-- Every game appears only under its canonical realm.
-- Switching language on the game page updates the wrapper and Flight Chess internal UI.
-- Flight Chess has a complete visible board and can play with human or local AI opponent.
-- Reversi AI mode remains available.
+- Hextris appears in Lightning Arena and opens from its game card.
+- Flight Chess is absent from the launcher and deployment assets.
 - Desktop, tablet and phone layouts avoid horizontal overflow.
-- GitHub Actions downloads pinned upstream commits, checks required assets/licenses, validates Ludo syntax and deploys to Pages.
+- GitHub Actions verifies pinned source, GPL license and JavaScript syntax.
