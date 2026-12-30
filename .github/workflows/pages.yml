@@ -321,7 +321,6 @@ jobs:
           text = text.replace("    updateCurrentPlayer();\n    updatePiecesStatus();", "    updateCurrentPlayer();\n    updatePiecesStatus();\n    updateCenterDice();")
           text = text.replace("    if (currentPanel) currentPanel.classList.add('active');", "    if (currentPanel) currentPanel.classList.add('active');\n    updateCenterDice();")
           text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\n    updateCenterDice();")
-          text = text.replace("window.addEventListener('message', function(event)", "document.addEventListener('DOMContentLoaded', function(){ const centre = document.getElementById('centerDiceControl'); if (centre) centre.addEventListener('click', function(){ rollDice(getCurrentPlayerColor()); }); });\nwindow.addEventListener('message', function(event)")
           text = text.replace(
               "function initGame() {",
               """function scheduleAIAction() {
@@ -369,6 +368,7 @@ jobs:
               "    const scale = getBoardScale();\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
           )
           text += "\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\n"
+          text += "\ndocument.addEventListener('click', function(event){ const centre = event.target.closest ? event.target.closest('#centerDiceControl') : null; if (centre && !centre.disabled) { event.preventDefault(); rollDice(getCurrentPlayerColor()); } });\n"
           ludo.write_text(text, encoding="utf-8")
           PY
 
