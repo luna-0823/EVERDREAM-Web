@@ -50,7 +50,7 @@ body.game-shell .player-setup h2{font-size:17px}
 const key="everdream-language";let lang=localStorage.getItem(key)||"zh";
 const realms={wisdom:["智慧圣殿","Temple of Wisdom"],moonlight:["月光小镇","Moonlight Town"],forest:["星辰森林","Starlight Forest"],atelier:["星月衣坊","Starmoon Atelier"],archive:["迷雾档案馆","Mist Archive"],chess:["王国棋院","Kingdom Chess Hall"],arena:["闪电竞技场","Lightning Arena"],library:["星语图书馆","Starlit Library"],melody:["音律殿堂","Hall of Melody"],carnival:["欢乐嘉年华","Wonder Carnival"]};
 const games={
-"skybound-flight":["chess","天空竞速 · 飞行棋","Skybound Flight","完整中国飞行棋，2–4人同设备游玩，可开启本地电脑对手。","Classic Chinese aeroplane chess for 2–4 local players, with an optional local AI opponent.","./vendor/chinese-ludo/game.html","Chinese Ludo · MIT"],
+"hextris":["arena","六角方块","Hextris","旋转六边形，匹配并消除彩色方块。","Rotate the hexagon and match colored blocks.","./vendor/hextris/index.html","Hextris · GPL-3.0"],
 "dream-farm":["moonlight","梦幻农场","Dream Farm","经营浮空岛农场，种植作物并扩建家园。","Grow crops and expand your floating island farm.","./vendor/starlit-haven/index.html","Starlit Haven · MIT"],
 "starlight-journey":["forest","星辰旅途","Starlight Journey","探索场景、收集物品并完成任务。","Explore rooms, collect items and complete quests.","./vendor/questjs/index.html?eg","QuestJS · MIT"],
 "starmoon-atelier":["atelier","星月衣坊","Starmoon Atelier","自由搭配服装与配饰，保存并导出造型。","Mix outfits and accessories, save and export your design.","./vendor/dollmaker/index.html","DollMaker · MIT"],
@@ -82,10 +82,6 @@ function translateFrame(){
   const frame=$("#gameFrame"),w=frame.contentWindow,doc=frame.contentDocument;
   w.localStorage.setItem(key,lang);
   w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-  if(id==="skybound-flight"&&w.gameSettings&&w.updateLanguage){
-   w.gameSettings.language=lang;w.updateLanguage();
-   const select=doc&&doc.getElementById("languageSelect");if(select)select.value=lang;
-  }
  }catch(e){}
 }
 function render(){
@@ -125,21 +121,12 @@ function launchConfigured(cfg){
  const apply=()=>{if(cfg.kind==="local-only")return true;try{const doc=frame.contentDocument;if(!doc||!doc.body)return false;const b=doc.querySelector(cfg.selector+' [data-m="'+(chosenMode==="2p"?"2p":"ai")+'"]');if(b)b.click();if(cfg.difficulty){const d=doc.querySelector(cfg.difficulty+' [data-d="'+chosenDifficulty+'"]');if(d)d.click();}return !!b;}catch(e){return false;}};
  let tries=0;const timer=setInterval(()=>{tries++;if(apply()||tries>40)clearInterval(timer);},250);
 }
-if(custom){let src=custom[5];if(id==="skybound-flight")src+="?lang="+lang;$("#gameFrame").src=src;frameStarted=true;}
+if(custom){let src=custom[5];$("#gameFrame").src=src;frameStarted=true;}
 else if(pixelMeta&&!setupModes[pixelId]){$("#gameFrame").src="./vendor/pixel-arcade/index.html?game="+encodeURIComponent(pixelId);frameStarted=true;}
 $("#gameFrame").addEventListener("load",()=>{
  try{
   const frame=$("#gameFrame"),doc=frame.contentDocument;
   frame.contentWindow.localStorage.setItem(key,lang);
-  if(id==="skybound-flight"){
-   // Flight Chess has its own native bilingual interface. Keep its layout untouched.
-   frame.contentWindow.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-   if(frame.contentWindow.gameSettings&&frame.contentWindow.updateLanguage){
-    frame.contentWindow.gameSettings.language=lang;
-    frame.contentWindow.updateLanguage();
-   }
-   return;
-  }
   if(!doc.getElementById("everdream-language-runtime")){
    const script=doc.createElement("script");
    script.id="everdream-language-runtime";
