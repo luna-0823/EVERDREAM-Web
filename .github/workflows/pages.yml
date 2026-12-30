@@ -246,7 +246,7 @@ jobs:
           import json, re
           from pathlib import Path
           source = Path("_site/vendor/pixel-arcade/js/catalog.js").read_text(encoding="utf-8")
-          match = re.search(r"var CATALOG = (\\[.*?\\]);\\s*if \\(global.GameRegistry", source, re.S)
+          match = re.search(r"var CATALOG = (\[.*?\]);\s*if \(global.GameRegistry", source, re.S)
           if not match:
               raise SystemExit("Pixel Arcade catalogue manifest was not found")
           games = json.loads(match.group(1))
