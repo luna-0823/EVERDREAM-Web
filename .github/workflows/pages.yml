@@ -94,6 +94,133 @@ jobs:
           page = rhythm / "index.html"
           html = page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""')
           page.write_text(html, encoding="utf-8")
+
+          # Chinese Ludo: shared language, AI opponent, and responsive board.
+          ludo_html = Path("_site/vendor/chinese-ludo/game.html")
+          page_html = ludo_html.read_text(encoding="utf-8")
+          page_html = page_html.replace(
+              '<div class="player-options">',
+              '<label class="ai-opponent-option"><input id="aiOpponentToggle" type="checkbox" checked> <span id="aiOpponentLabel">加入电脑玩家</span></label>\\n            <div class="player-options">'
+          )
+          page_html = page_html.replace(
+              '</style>',
+              '''
+          .ai-opponent-option{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;padding:10px 14px;max-width:320px;background:#fff;border:2px solid #e5b5c4;border-radius:12px;color:#45313a;font-weight:600}
+          .ai-opponent-option input{width:18px;height:18px;accent-color:#b98b57}
+          @media(max-width:1100px){
+            body{padding:14px}
+            .game-layout{width:100%;max-width:760px;margin:0 auto;grid-template-columns:minmax(0,1fr);gap:12px}
+            .side-panel{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+            .center-area{width:100%;min-width:0}
+            .board-container{width:min(600px,calc(100vw - 32px));height:auto;aspect-ratio:1;margin:0 auto}
+            #boardImage{width:100%;height:100%}
+            .player-dice-panel{min-width:0;width:100%;padding:12px}
+            .message-panel{min-width:0;width:min(600px,calc(100vw - 32px))}
+          }
+          @media(max-width:520px){
+            body{padding:8px}
+            h1{font-size:1.6em}
+            .player-select-modal{width:calc(100vw - 24px);padding:18px 14px;border-width:2px;max-height:92vh;overflow:auto}
+            .player-select-modal h2{font-size:1.45em;margin-bottom:12px}
+            .player-options{gap:8px}
+            .player-option-btn{padding:12px 7px;font-size:.9em;border-width:2px}
+            .side-panel{gap:7px}
+            .player-dice-panel .player-dice{width:48px;height:48px;font-size:1.5em}
+            .player-dice-panel .roll-dice-btn{padding:9px 5px;font-size:.85em}
+            .piece{width:calc(40px * var(--board-scale,1));height:calc(40px * var(--board-scale,1));font-size:calc(20px * var(--board-scale,1));border-width:2px}
+            .piece.animals{font-size:calc(24px * var(--board-scale,1))}
+            .home-btn{top:7px;right:7px;padding:7px 10px;font-size:.78em}
+          }
+          </style>'''
+          )
+          ludo_html.write_text(page_html, encoding="utf-8")
+
+          ludo = Path("_site/vendor/chinese-ludo/ludo.js")
+          text = ludo.read_text(encoding="utf-8")
+          text = text.replace(
+              "language: localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language",
+              "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language"
+          )
+          text = text.replace(
+              "let selectedPlayerConfig = null;",
+              "let selectedPlayerConfig = null;\\nlet aiPlayers = new Set();"
+          )
+          text = text.replace(
+              "        startGame: '开始游戏',",
+              "        startGame: '开始游戏',\\n        aiOpponent: '加入电脑玩家',\\n        computer: '电脑',"
+          )
+          text = text.replace(
+              "        startGame: 'Start Game',",
+              "        startGame: 'Start Game',\\n        aiOpponent: 'Add computer opponent',\\n        computer: 'CPU',"
+          )
+          text = text.replace(
+              "    const pieceStyleLabel = document.getElementById('pieceStyleLabel');",
+              "    const aiLabel = document.getElementById('aiOpponentLabel');\\n    if (aiLabel) aiLabel.textContent = t('aiOpponent');\\n    const pieceStyleLabel = document.getElementById('pieceStyleLabel');"
+          )
+          text = text.replace(
+              "    gameState.activePlayers = selectedPlayerConfig.colors;",
+              "    gameState.activePlayers = selectedPlayerConfig.colors;\\n    aiPlayers = new Set();\\n    const aiToggle = document.getElementById('aiOpponentToggle');\\n    if (aiToggle && aiToggle.checked && selectedPlayerConfig.colors.length > 1) aiPlayers.add(selectedPlayerConfig.colors[1]);"
+          )
+          text = text.replace(
+              "    initGame();\\n}",
+              "    initGame();\\n    scheduleAIAction();\\n}"
+          )
+          text = text.replace(
+              "    } else if (movable.length === 1) {",
+              "    } else if (aiPlayers.has(currentColor)) {\\n        setTimeout(() => movePiece(chooseAIPiece(currentColor, movable)), 650);\\n    } else if (movable.length === 1) {"
+          )
+          text = text.replace(
+              "    enableCurrentPlayerDice();\\n}",
+              "    enableCurrentPlayerDice();\\n    scheduleAIAction();\\n}"
+          )
+          text = text.replace(
+              "function initGame() {",
+              """function scheduleAIAction() {
+              const color = getCurrentPlayerColor();
+              if (!aiPlayers.has(color) || gameState.gameOver) return;
+              setTimeout(() => {
+                  if (getCurrentPlayerColor() === color && !gameState.diceRolled && !gameState.gameOver) rollDice(color);
+              }, 700);
+          }
+
+          function chooseAIPiece(color, movable) {
+              const opponents = gameState.activePlayers.filter(c => c !== color);
+              return movable.map(index => {
+                  const piece = gameState.pieces[color][index];
+                  const original = piece.position;
+                  const projected = original < 0 ? 0 : original + gameState.diceValue;
+                  let score = original < 0 ? 34 : projected;
+                  const finish = FINISH_CHANNELS[color];
+                  if (projected >= finish.total) score += 120;
+                  piece.position = projected;
+                  const target = getPieceCoordinates(color, index);
+                  piece.position = original;
+                  opponents.forEach(other => gameState.pieces[other].forEach(enemy => {
+                      if (enemy.position < 0 || enemy.finished) return;
+                      const pos = getPieceCoordinates(other, gameState.pieces[other].indexOf(enemy));
+                      if (pos.x === target.x && pos.y === target.y) score += 85;
+                  }));
+                  if (original >= 0 && gameState.diceValue === 6) score += 3;
+                  return {index, score};
+              }).sort((a,b) => b.score-a.score)[0].index;
+          }
+
+          function initGame() {"""
+          )
+          text = text.replace(
+              "function createPieceElement(color, index) {",
+              "function getBoardScale() { const scale = boardContainer.clientWidth / BOARD_SIZE; boardContainer.style.setProperty('--board-scale', scale); return scale; }\\n\\nfunction createPieceElement(color, index) {"
+          )
+          text = text.replace(
+              "    piece.style.left = coords.x + 'px';\\n    piece.style.top = coords.y + 'px';",
+              "    const scale = getBoardScale();\\n    piece.style.left = (coords.x * scale) + 'px';\\n    piece.style.top = (coords.y * scale) + 'px';"
+          )
+          text = text.replace(
+              "    element.style.left = (coords.x + offsetX) + 'px';\\n    element.style.top = (coords.y + offsetY) + 'px';",
+              "    const scale = getBoardScale();\\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
+          )
+          text += "\\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\\n"
+          ludo.write_text(text, encoding="utf-8")
           PY
 
       - name: Verify imported games and licenses
