@@ -131,7 +131,51 @@ jobs:
             .player-dice-panel .roll-dice-btn{padding:9px 5px;font-size:.85em}
             .piece{width:calc(40px * var(--board-scale,1));height:calc(40px * var(--board-scale,1));font-size:calc(20px * var(--board-scale,1));border-width:2px}
             .piece.animals{font-size:calc(24px * var(--board-scale,1))}
-            .home-btn{top:7px;right:7px;padding:7px 10px;font-size:.78em}
+            .home-btn{top:4px;right:4px;padding:4px 8px;font-size:10px}
+          }
+          /* Fit the entire Ludo playfield to the visible viewport. */
+          html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+          body{padding:6px;gap:3px}
+          h1{font-size:clamp(15px,2.5vh,22px);line-height:1.1;margin:0 0 2px}
+          .game-layout{flex:1;min-height:0;width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px;align-items:center;justify-items:stretch}
+          .center-area{grid-column:1;grid-row:1;width:100%;min-width:0;min-height:0;gap:4px}
+          .board-container{width:min(calc(100vw - 20px),calc(100dvh - 185px));height:auto;aspect-ratio:1;max-width:600px;max-height:600px;margin:0 auto}
+          #boardImage{display:block;width:100%;height:100%;object-fit:contain}
+          .message-panel{width:min(100%,600px);min-width:0;min-height:24px;padding:4px 8px;font-size:10px;border-width:1px}
+          .side-panel{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-height:0;width:100%;align-items:stretch}
+          .player-dice-panel{min-width:0;width:100%;padding:4px 2px;border-width:1px;border-radius:8px;transform:none!important}
+          .player-dice-panel h3{font-size:clamp(8px,1.35vh,11px);line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .player-dice-panel .player-dice{width:26px;height:26px;font-size:17px;margin:3px auto;border-width:1px;border-radius:7px}
+          .player-dice-panel .roll-dice-btn{width:100%;padding:4px 1px;margin-top:2px;font-size:9px;line-height:1.1;border-radius:7px}
+          .pieces-status{display:none}
+          .home-btn{top:4px;right:4px;padding:4px 8px;font-size:10px}
+          @media(max-width:700px){
+            body{padding:4px;gap:2px}
+            .game-layout{gap:3px}
+            .board-container{width:min(calc(100vw - 14px),calc(100dvh - 165px))}
+            .side-panel{gap:3px}
+            .player-dice-panel{padding:3px 1px}
+            .player-dice-panel h3{font-size:8px}
+            .player-dice-panel .player-dice{width:23px;height:23px;font-size:15px}
+            .player-dice-panel .roll-dice-btn{font-size:8px;padding:4px 1px}
+            .player-select-overlay{padding:8px}
+            .player-select-modal{width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px 12px;border-width:2px;border-radius:15px}
+            .player-select-modal h2{font-size:1.25em;margin:0 0 8px}
+            .player-select-modal p{margin-bottom:8px!important;font-size:12px}
+            .settings-section{padding:8px!important;margin-bottom:8px!important}
+            .settings-section h3{margin-bottom:5px!important}
+            .settings-section>div{margin-bottom:6px!important}
+            .settings-section select{padding:4px!important;font-size:11px}
+            .player-options{gap:5px;margin-bottom:8px}
+            .player-option-btn{padding:7px 4px;font-size:11px}
+            .start-game-btn{padding:8px;font-size:14px}
+          }
+          @media(max-height:560px){
+            h1{font-size:14px;margin:0}
+            .board-container{width:min(calc(100vw - 14px),calc(100dvh - 145px))}
+            .player-dice-panel{padding:2px 1px}
+            .player-dice-panel .player-dice{width:20px;height:20px;margin:1px auto}
+            .player-dice-panel .roll-dice-btn{padding:2px;font-size:8px}
           }
           </style>'''
           )
