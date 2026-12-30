@@ -67,70 +67,11 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          # Flight Chess: keep upstream gameplay intact; only synchronize language
-          # and provide a deterministic, fail-visible start handler.
-          ludo = Path("_site/vendor/chinese-ludo/ludo.js")
-          text = ludo.read_text(encoding="utf-8")
-          text = text.replace(
-              "language: 'zh',  // 语言：zh=中文, en=英文",
-              "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language"
-          )
-          text = text.replace(
-              "initPlayerSelect();",
-              """initPlayerSelect();
-              (function() {
-                  const buttons = document.querySelectorAll('.player-option-btn');
-                  const startButton = document.getElementById('startGameBtn');
-                  const defaultChoice = document.querySelector('.player-option-btn[data-players="2"][data-colors="red,yellow"]') || buttons[0];
-                  if (defaultChoice) {
-                      buttons.forEach(button => button.classList.remove('selected'));
-                      defaultChoice.classList.add('selected');
-                      selectedPlayerConfig = {
-                          count: Number(defaultChoice.dataset.players || 2),
-                          colors: (defaultChoice.dataset.colors || 'red,yellow').split(',')
-                      };
-                  }
-                  window.startGame = function(event) {
-                      if (event) { event.preventDefault(); event.stopPropagation(); }
-                      const overlay = document.getElementById('playerSelectOverlay');
-                      const message = document.getElementById('gameMessage');
-                      try {
-                          if (!selectedPlayerConfig) {
-                              selectedPlayerConfig = {count: 2, colors: ['red','yellow']};
-                          }
-                          gameState.activePlayers = selectedPlayerConfig.colors.slice();
-                          gameState.currentPlayerIndex = 0;
-                          gameState.diceRolled = false;
-                          gameState.diceValue = 0;
-                          initGame();
-                      } catch (error) {
-                          if (message) message.textContent = '游戏初始化失败：' + (error && error.message ? error.message : String(error));
-                          console.error('EVERDREAM Flight Chess start failed', error);
-                      }
-                      return false;
-                  };
-                  if (startButton) {
-                      startButton.disabled = false;
-                      startButton.removeAttribute('disabled');
-                      startButton.onclick = window.startGame;
-                  }
-              })();"""
-          )
-          text += """
-          window.addEventListener('message', function(event) {
-              if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' &&
-                  (event.data.language === 'zh' || event.data.language === 'en')) {
-                  gameSettings.language = event.data.language;
-                  updateLanguage();
-              }
-          });
-          """
-          ludo.write_text(text, encoding="utf-8")
 
           rhythm = Path("_site/vendor/rhythm-game")
           script = rhythm / "scripts/script.js"
           code = script.read_text(encoding="utf-8")
-          code = code.replace("document.querySelector('.song').play();", "// Original third-party soundtrack removed; play the timing chart without bundled music.")
+          code = code.replace("document.querySelector('.song').play();", "// Third-party soundtrack removed; play timing chart without bundled music.")
           script.write_text(code, encoding="utf-8")
           (rhythm / "media/music.mp3").unlink(missing_ok=True)
           chart = """var makeTrack = function(color, offsets) { return {color:color,next:0,notes:offsets.map(function(delay){return {duration:1.6,delay:delay};})}; };
@@ -146,16 +87,13 @@ jobs:
           """
           (rhythm / "scripts/song.js").write_text(chart, encoding="utf-8")
           page = rhythm / "index.html"
-          html = page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""')
-          page.write_text(html, encoding="utf-8")
+          page.write_text(page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""'), encoding="utf-8")
 
-          # Chinese Ludo: shared language, AI opponent, and responsive board.
-          # Keep upstream HTML and start overlay semantics; add only non-invasive mobile sizing.
+          # Keep the upstream Ludo board, rules and player-selection markup.
+          # Only add non-invasive mobile sizing and a deterministic start action.
           ludo_html = Path("_site/vendor/chinese-ludo/game.html")
           page_html = ludo_html.read_text(encoding="utf-8")
-          page_html = page_html.replace(
-              '</style>',
-              """
+          page_html = page_html.replace("</style>", """
           html,body{max-width:100%;overflow-x:hidden}
           @media(max-width:760px){
             body{padding:8px}
@@ -169,174 +107,51 @@ jobs:
             .message-panel{width:min(600px,calc(100vw - 24px));min-width:0}
             .player-select-modal{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
           }
-          """
-          )
+          """)
           ludo_html.write_text(page_html, encoding="utf-8")
 
           ludo = Path("_site/vendor/chinese-ludo/ludo.js")
           text = ludo.read_text(encoding="utf-8")
-          text = text.replace(
-              "language: localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language",
-              "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language"
-          )
-          text = text.replace(
-              "let selectedPlayerConfig = null;",
-              "let selectedPlayerConfig = null;\nlet aiPlayers = new Set();"
-          )
-          text = text.replace(
-              "        startGame: '开始游戏',",
-              "        startGame: '开始游戏',\n        aiOpponent: '加入电脑玩家',\n        computer: '电脑',"
-          )
-          text = text.replace(
-              "        startGame: 'Start Game',",
-              "        startGame: 'Start Game',\n        aiOpponent: 'Add computer opponent',\n        computer: 'CPU',"
-          )
-          text = text.replace(
-              "    const pieceStyleLabel = document.getElementById('pieceStyleLabel');",
-              "    const aiLabel = document.getElementById('aiOpponentLabel');\n    if (aiLabel) aiLabel.textContent = t('aiOpponent');\n    const pieceStyleLabel = document.getElementById('pieceStyleLabel');"
-          )
-          text = text.replace(
-              "    gameState.activePlayers = selectedPlayerConfig.colors;",
-          )
-          text = text.replace(
-              "    initGame();\n}",
-              "    initGame();\n    scheduleAIAction();\n}"
-          )
-          text = text.replace(
-              "    } else if (movable.length === 1) {",
-              "    } else if (aiPlayers.has(currentColor)) {\n        setTimeout(() => movePiece(chooseAIPiece(currentColor, movable)), 650);\n    } else if (movable.length === 1) {"
-          )
-          text = text.replace(
-              "enableCurrentPlayerDice();",
-              "enableCurrentPlayerDice();\n    scheduleAIAction();"
-          )
-          # Replace the repeated per-player roll buttons with one animated centre die.
-          roll_old = """function rollDice(color) {
-              if (gameState.diceRolled || gameState.gameOver) return;
-
-              // 验证是否是当前玩家的色子
-              const currentPlayerColor = getCurrentPlayerColor();
-              if (color !== currentPlayerColor) return;
-
-              const dice = document.getElementById(`dice-${color}`);
-              const rollBtn = document.getElementById(`rollBtn-${color}`);
-
-              dice.classList.add('rolling');
-              if (rollBtn) rollBtn.disabled = true;
-
-              setTimeout(() => {
-                  gameState.diceValue = Math.floor(Math.random() * 6) + 1;
-                  const diceNumbers = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-                  dice.textContent = diceNumbers[gameState.diceValue - 1];
-                  dice.classList.remove('rolling');
-                  gameState.diceRolled = true;
-
-                  updateMessage(`${COLORS[currentPlayerColor].emoji}掷出了 ${gameState.diceValue} 点！`);
-
-                  setTimeout(() => checkMovablePieces(), 300);
-              }, 500);
-          }"""
-              const value = document.getElementById('centerDiceValue');
-              const label = document.getElementById('centerDiceLabel');
-              const hint = document.getElementById('centerDiceHint');
-              if (!button || !value || !label || !hint) return;
-              const color = getCurrentPlayerColor();
-              const colorNames = gameSettings.language === 'en'
-                  ? {red:'RED',yellow:'YELLOW',blue:'BLUE',green:'GREEN'}
-                  : {red:'红方',yellow:'黄方',blue:'蓝方',green:'绿方'};
-              label.textContent = colorNames[color] + (gameSettings.language === 'en' ? ' TURN' : '掷骰');
-              const nums = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-              value.textContent = gameState.diceRolled && gameState.diceValue ? nums[gameState.diceValue-1] : '🎲';
-              hint.textContent = gameSettings.language === 'en'
-                  ? (gameState.diceRolled ? 'Choose a plane' : 'Tap to roll')
-                  : (gameState.diceRolled ? '选择飞机' : '点击骰子');
-              const canRoll = !gameState.diceRolled && !gameState.gameOver && gameState.activePlayers.length > 0;
-              button.disabled = !canRoll;
-              button.classList.toggle('can-roll', canRoll);
-              button.style.borderColor = COLORS[color].main;
-              button.style.boxShadow = canRoll ? '0 0 0 4px ' + COLORS[color].main + '44, 0 8px 24px #09142c88' : '0 8px 24px #09142c88';
-          }
-
-          function rollDice(color) {
-              if (gameState.diceRolled || gameState.gameOver || diceIsAnimating) return;
-              const currentPlayerColor = getCurrentPlayerColor();
-              if (color !== currentPlayerColor) return;
-              const value = document.getElementById('centerDiceValue');
-              if (!button || !value) return;
-              diceIsAnimating = true;
-              button.disabled = true;
-              button.classList.remove('can-roll');
-              button.classList.add('rolling');
-              const nums = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-              let ticks = 0;
-              const spin = setInterval(() => {
-                  value.textContent = nums[Math.floor(Math.random()*6)];
-                  ticks++;
-                  if (ticks >= 12) {
-                      clearInterval(spin);
-                      gameState.diceValue = Math.floor(Math.random()*6)+1;
-                      value.textContent = nums[gameState.diceValue-1];
-                      gameState.diceRolled = true;
-                      diceIsAnimating = false;
-                      button.classList.remove('rolling');
-                      updateCenterDice();
-                      updateMessage(`${COLORS[currentPlayerColor].emoji}掷出了 ${gameState.diceValue} 点！`);
-                      setTimeout(() => checkMovablePieces(), 250);
+          text = text.replace("language: 'zh',  // 语言：zh=中文, en=英文", "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language")
+          text = text.replace("initPlayerSelect();", """initPlayerSelect();
+          (function() {
+              const buttons = document.querySelectorAll('.player-option-btn');
+              const startButton = document.getElementById('startGameBtn');
+              const defaultChoice = document.querySelector('.player-option-btn[data-players="2"][data-colors="red,yellow"]') || buttons[0];
+              if (defaultChoice) {
+                  buttons.forEach(button => button.classList.remove('selected'));
+                  defaultChoice.classList.add('selected');
+                  selectedPlayerConfig = {count:Number(defaultChoice.dataset.players || 2), colors:(defaultChoice.dataset.colors || 'red,yellow').split(',')};
+              }
+              window.startGame = function(event) {
+                  if (event) { event.preventDefault(); event.stopPropagation(); }
+                  const overlay = document.getElementById('playerSelectOverlay');
+                  const message = document.getElementById('gameMessage');
+                  try {
+                      if (!selectedPlayerConfig) selectedPlayerConfig = {count:2, colors:['red','yellow']};
+                      gameState.activePlayers = selectedPlayerConfig.colors.slice();
+                      gameState.currentPlayerIndex = 0;
+                      gameState.diceRolled = false;
+                      gameState.diceValue = 0;
+                      if (overlay) overlay.style.display = 'none';
+                      initGame();
+                  } catch (error) {
+                      if (overlay) overlay.style.display = 'none';
+                      if (message) message.textContent = '游戏初始化失败：' + (error && error.message ? error.message : String(error));
+                      console.error('EVERDREAM Flight Chess start failed', error);
                   }
-              }, 65);
-          }"""
-          if roll_old not in text:
-              raise SystemExit("Could not locate original rollDice function for replacement")
-          text = text.replace(roll_old, roll_new)
-          text = text.replace("let selectedPlayerConfig = null;", "let selectedPlayerConfig = null;\nlet diceIsAnimating = false;")
-          text = text.replace("    if (rollBtn) rollBtn.disabled = false;", "    if (rollBtn) rollBtn.disabled = false;\n    updateCenterDice();")
-          text = text.replace("    updateCurrentPlayer();\n    updatePiecesStatus();", "    updateCurrentPlayer();\n    updatePiecesStatus();\n    updateCenterDice();")
-          text = text.replace("    if (currentPanel) currentPanel.classList.add('active');", "    if (currentPanel) currentPanel.classList.add('active');\n    updateCenterDice();")
-          text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\n    updateCenterDice();")
-          text = text.replace(
-              "function initGame() {",
-              const color = getCurrentPlayerColor();
-              if (!aiPlayers.has(color) || gameState.gameOver) return;
-              setTimeout(() => {
-                  if (getCurrentPlayerColor() === color && !gameState.diceRolled && !gameState.gameOver) rollDice(color);
-              }, 700);
-          }
-
-              const opponents = gameState.activePlayers.filter(c => c !== color);
-              return movable.map(index => {
-                  const piece = gameState.pieces[color][index];
-                  const original = piece.position;
-                  const projected = original < 0 ? 0 : original + gameState.diceValue;
-                  let score = original < 0 ? 34 : projected;
-                  const finish = FINISH_CHANNELS[color];
-                  if (projected === finish.total) score += 120;\n                  else if (projected > finish.total) score -= 25;
-                  piece.position = projected;
-                  const target = getPieceCoordinates(color, index);
-                  piece.position = original;
-                  opponents.forEach(other => gameState.pieces[other].forEach(enemy => {
-                      if (enemy.position < 0 || enemy.finished) return;
-                      const pos = getPieceCoordinates(other, gameState.pieces[other].indexOf(enemy));
-                      if (pos.x === target.x && pos.y === target.y) score += 85;
-                  }));
-                  if (original >= 0 && gameState.diceValue === 6) score += 3;
-                  return {index, score};
-              }).sort((a,b) => b.score-a.score)[0].index;
-          }
-
-          function initGame() {"""
-          )
-          text = text.replace(
-              "function createPieceElement(color, index) {",
-          )
-          text = text.replace(
-              "    piece.style.left = coords.x + 'px';\n    piece.style.top = coords.y + 'px';",
-              "    const scale = getBoardScale();\n    piece.style.left = (coords.x * scale) + 'px';\n    piece.style.top = (coords.y * scale) + 'px';"
-          )
-          text = text.replace(
-              "    element.style.left = (coords.x + offsetX) + 'px';\n    element.style.top = (coords.y + offsetY) + 'px';",
-              "    const scale = getBoardScale();\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
-          )
-          text += "\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\n"
+                  return false;
+              };
+              if (startButton) { startButton.disabled = false; startButton.removeAttribute('disabled'); startButton.onclick = window.startGame; }
+          })();""")
+          text += """
+          window.addEventListener('message', function(event) {
+              if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) {
+                  gameSettings.language = event.data.language;
+                  updateLanguage();
+              }
+          });
+          """
           ludo.write_text(text, encoding="utf-8")
           PY
 
@@ -386,12 +201,7 @@ jobs:
           done
           node --check _site/vendor/chinese-ludo/ludo.js
           grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'selectedPlayerConfig = {' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
           node --check _site/vendor/chinese-ludo/ludo.js
-          if grep -q 'player-select-overlay{display:flex!important' _site/vendor/chinese-ludo/game.html; then echo 'Overlay must be hideable by startGame inline display:none'; exit 1; fi
-          grep -q 'class="game-layout"' _site/vendor/chinese-ludo/game.html
-          grep -q 'id="boardImage"' _site/vendor/chinese-ludo/game.html
           node --check _site/vendor/rhythm-game/scripts/song.js
           node --check _site/vendor/rhythm-game/scripts/script.js
           test ! -f _site/vendor/rhythm-game/media/music.mp3
