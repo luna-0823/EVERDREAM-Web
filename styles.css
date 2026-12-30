@@ -39,3 +39,7 @@ body.compact .topbar{background:#080e20}body.compact .main-nav a:last-child{disp
 .world-section{background:linear-gradient(180deg,#0b1227 0%,#101a32 100%)}
 @media(max-width:900px){.hero{background-position:58% center;min-height:660px}.hero-copy{max-width:520px}}
 @media(max-width:600px){.hero{background-position:61% center;min-height:680px}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,13,31,.83),rgba(7,13,31,.35));pointer-events:none}.hero-copy{position:relative;z-index:2}}
+
+.preview-link{color:#e7d5a8}
+.preview-link:hover{color:#fff0c7;text-shadow:0 0 18px #e7c98b88}
+@media(max-width:600px){.hero-actions{gap:16px;flex-wrap:wrap}.preview-link{flex-basis:100%;margin-top:2px}}
