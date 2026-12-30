@@ -67,43 +67,65 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          # Flight Chess: keep upstream gameplay intact; only synchronize language
+          # and provide a deterministic, fail-visible start handler.
           ludo = Path("_site/vendor/chinese-ludo/ludo.js")
           text = ludo.read_text(encoding="utf-8")
-          text = text.replace("language: 'zh',  // 语言：zh=中文, en=英文", "language: localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language")
-          if "everdream-language" not in text:
-              raise SystemExit("Could not apply shared language bridge to Chinese Ludo")
-          text += "\nwindow.addEventListener('storage', function(event) { if (event.key === 'everdream-language' && (event.newValue === 'zh' || event.newValue === 'en')) { gameSettings.language = event.newValue; updateLanguage(); } });\n"
-          # Robust start flow: provide a valid default and bind the button directly.
-          text += """
-          // EVERDREAM reliable start-button binding.
-          (function() {
-              const startBtn = document.getElementById('startGameBtn');
-              const overlay = document.getElementById('playerSelectOverlay');
-              const firstChoice = document.querySelector('.player-option-btn[data-players="2"]');
-              if (!selectedPlayerConfig && firstChoice) {
-                  firstChoice.classList.add('selected');
-                  selectedPlayerConfig = {
-                      count: 2,
-                      colors: (firstChoice.dataset.colors || 'red,yellow').split(',')
-                  };
-              }
-              if (startBtn) {
-                  startBtn.disabled = false;
-                  startBtn.removeAttribute('disabled');
-                  startBtn.onclick = function(event) {
+          text = text.replace(
+              "language: 'zh',  // 语言：zh=中文, en=英文",
+              "language: new URLSearchParams(location.search).get('lang') || localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language"
+          )
+          text = text.replace(
+              "initPlayerSelect();",
+              """initPlayerSelect();
+              (function() {
+                  const buttons = document.querySelectorAll('.player-option-btn');
+                  const startButton = document.getElementById('startGameBtn');
+                  const defaultChoice = document.querySelector('.player-option-btn[data-players="2"][data-colors="red,yellow"]') || buttons[0];
+                  if (defaultChoice) {
+                      buttons.forEach(button => button.classList.remove('selected'));
+                      defaultChoice.classList.add('selected');
+                      selectedPlayerConfig = {
+                          count: Number(defaultChoice.dataset.players || 2),
+                          colors: (defaultChoice.dataset.colors || 'red,yellow').split(',')
+                      };
+                  }
+                  window.startGame = function(event) {
                       if (event) { event.preventDefault(); event.stopPropagation(); }
-                      if (!selectedPlayerConfig) {
-                          selectedPlayerConfig = {count:2, colors:['red','yellow']};
-                      }
-                      startGame();
-                      if (overlay && overlay.style.display !== 'none') {
-                          overlay.style.display = 'none';
+                      const overlay = document.getElementById('playerSelectOverlay');
+                      const message = document.getElementById('gameMessage');
+                      try {
+                          if (!selectedPlayerConfig) {
+                              selectedPlayerConfig = {count: 2, colors: ['red','yellow']};
+                          }
+                          gameState.activePlayers = selectedPlayerConfig.colors.slice();
+                          gameState.currentPlayerIndex = 0;
+                          gameState.diceRolled = false;
+                          gameState.diceValue = 0;
+                          if (overlay) overlay.style.display = 'none';
                           initGame();
+                      } catch (error) {
+                          if (overlay) overlay.style.display = 'none';
+                          if (message) message.textContent = '游戏初始化失败：' + (error && error.message ? error.message : String(error));
+                          console.error('EVERDREAM Flight Chess start failed', error);
                       }
                       return false;
                   };
+                  if (startButton) {
+                      startButton.disabled = false;
+                      startButton.removeAttribute('disabled');
+                      startButton.onclick = window.startGame;
+                  }
+              })();"""
+          )
+          text += """
+          window.addEventListener('message', function(event) {
+              if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' &&
+                  (event.data.language === 'zh' || event.data.language === 'en')) {
+                  gameSettings.language = event.data.language;
+                  updateLanguage();
               }
-          })();
+          });
           """
           ludo.write_text(text, encoding="utf-8")
 
@@ -456,6 +478,7 @@ jobs:
             test -s "_site/vendor/$f/LICENSE" || test -s "_site/vendor/$f/LICENSE.md" || test -s "_site/vendor/$f/LICENCE"
           done
           node --check _site/vendor/chinese-ludo/ludo.js
+          grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
           node --check _site/vendor/chinese-ludo/ludo.js
           grep -q 'function scheduleAIAction' _site/vendor/chinese-ludo/ludo.js
           grep -q 'function chooseAIPiece' _site/vendor/chinese-ludo/ludo.js
