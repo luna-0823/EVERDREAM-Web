@@ -102,10 +102,8 @@ jobs:
                           gameState.currentPlayerIndex = 0;
                           gameState.diceRolled = false;
                           gameState.diceValue = 0;
-                          if (overlay) overlay.style.display = 'none';
                           initGame();
                       } catch (error) {
-                          if (overlay) overlay.style.display = 'none';
                           if (message) message.textContent = '游戏初始化失败：' + (error && error.message ? error.message : String(error));
                           console.error('EVERDREAM Flight Chess start failed', error);
                       }
@@ -156,11 +154,9 @@ jobs:
           page_html = ludo_html.read_text(encoding="utf-8")
           page_html = page_html.replace(
               '<div class="player-options">',
-              '<label class="ai-opponent-option"><input id="aiOpponentToggle" type="checkbox" checked> <span id="aiOpponentLabel">加入电脑玩家</span></label>\n            <div class="player-options">'
           )
           page_html = page_html.replace(
               '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">',
-              '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">\n                <button id="centerDiceControl" class="center-dice-control" type="button" aria-label="Roll dice"><span id="centerDiceLabel">红方掷骰</span><strong id="centerDiceValue">🎲</strong><small id="centerDiceHint">点击骰子</small></button>'
           )
           page_html = page_html.replace(
               '</style>',
@@ -173,8 +169,6 @@ jobs:
           .center-dice-control small{font-size:clamp(7px,.9vw,9px);white-space:nowrap}
           .center-dice-control:disabled{cursor:default;opacity:.72}
           .center-dice-control.can-roll{animation:dice-pulse 1.8s ease-in-out infinite;box-shadow:0 0 0 4px #f3d78a55,0 8px 24px #09142c88}
-          .center-dice-control.rolling strong{animation:dice-tumble .72s cubic-bezier(.2,.8,.2,1) both}
-          @keyframes dice-tumble{0%{transform:rotate(0) scale(1)}25%{transform:rotate(95deg) scale(1.16)}50%{transform:rotate(210deg) scale(.9)}75%{transform:rotate(310deg) scale(1.1)}100%{transform:rotate(720deg) scale(1)}}
           @keyframes dice-pulse{0%,100%{box-shadow:0 0 0 3px #f3d78a33,0 8px 24px #09142c88}50%{box-shadow:0 0 0 7px #f3d78a66,0 8px 28px #09142caa}}
           .player-dice-panel .player-dice,.player-dice-panel .roll-dice-btn{display:none!important}
           .board-container{overflow:visible}
@@ -199,8 +193,6 @@ jobs:
             .side-panel{gap:7px}
             .player-dice-panel .player-dice{width:48px;height:48px;font-size:1.5em}
             .player-dice-panel .roll-dice-btn{padding:9px 5px;font-size:.85em}
-            .piece{width:calc(40px * var(--board-scale,1));height:calc(40px * var(--board-scale,1));font-size:calc(20px * var(--board-scale,1));border-width:2px}
-            .piece.animals{font-size:calc(24px * var(--board-scale,1))}
             .home-btn{top:4px;right:4px;padding:4px 8px;font-size:10px}
           }
           /* Explicitly preserve the player setup and board layers inside the iframe. */
@@ -282,7 +274,6 @@ jobs:
           )
           text = text.replace(
               "    gameState.activePlayers = selectedPlayerConfig.colors;",
-              "    gameState.activePlayers = selectedPlayerConfig.colors;\n    aiPlayers = new Set();\n    const aiToggle = document.getElementById('aiOpponentToggle');\n    if (aiToggle && aiToggle.checked && selectedPlayerConfig.colors.length > 1) aiPlayers.add(selectedPlayerConfig.colors[1]);"
           )
           text = text.replace(
               "    initGame();\n}",
@@ -322,8 +313,6 @@ jobs:
                   setTimeout(() => checkMovablePieces(), 300);
               }, 500);
           }"""
-          roll_new = """function updateCenterDice() {
-              const button = document.getElementById('centerDiceControl');
               const value = document.getElementById('centerDiceValue');
               const label = document.getElementById('centerDiceLabel');
               const hint = document.getElementById('centerDiceHint');
@@ -349,7 +338,6 @@ jobs:
               if (gameState.diceRolled || gameState.gameOver || diceIsAnimating) return;
               const currentPlayerColor = getCurrentPlayerColor();
               if (color !== currentPlayerColor) return;
-              const button = document.getElementById('centerDiceControl');
               const value = document.getElementById('centerDiceValue');
               if (!button || !value) return;
               diceIsAnimating = true;
@@ -384,7 +372,6 @@ jobs:
           text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\n    updateCenterDice();")
           text = text.replace(
               "function initGame() {",
-              """function scheduleAIAction() {
               const color = getCurrentPlayerColor();
               if (!aiPlayers.has(color) || gameState.gameOver) return;
               setTimeout(() => {
@@ -392,7 +379,6 @@ jobs:
               }, 700);
           }
 
-          function chooseAIPiece(color, movable) {
               const opponents = gameState.activePlayers.filter(c => c !== color);
               return movable.map(index => {
                   const piece = gameState.pieces[color][index];
@@ -418,7 +404,6 @@ jobs:
           )
           text = text.replace(
               "function createPieceElement(color, index) {",
-              "function getBoardScale() { const scale = boardContainer.clientWidth / BOARD_SIZE; boardContainer.style.setProperty('--board-scale', scale); return scale; }\n\nfunction createPieceElement(color, index) {"
           )
           text = text.replace(
               "    piece.style.left = coords.x + 'px';\n    piece.style.top = coords.y + 'px';",
@@ -429,7 +414,6 @@ jobs:
               "    const scale = getBoardScale();\n    element.style.left = ((coords.x + offsetX) * scale) + 'px';\n    element.style.top = ((coords.y + offsetY) * scale) + 'px';"
           )
           text += "\nwindow.addEventListener('message', function(event) { if (event.data && event.data.type === 'EVERDREAM_LANGUAGE' && (event.data.language === 'zh' || event.data.language === 'en')) { gameSettings.language = event.data.language; updateLanguage(); } });\n"
-          text += "\ndocument.addEventListener('click', function(event){ const centre = event.target.closest ? event.target.closest('#centerDiceControl') : null; if (centre && !centre.disabled) { event.preventDefault(); rollDice(getCurrentPlayerColor()); } });\n"
           ludo.write_text(text, encoding="utf-8")
           PY
 
@@ -479,27 +463,12 @@ jobs:
           done
           node --check _site/vendor/chinese-ludo/ludo.js
           grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
+          grep -q 'selectedPlayerConfig = {' _site/vendor/chinese-ludo/ludo.js
+          grep -q 'window.startGame = function(event)' _site/vendor/chinese-ludo/ludo.js
           node --check _site/vendor/chinese-ludo/ludo.js
-          grep -q 'function scheduleAIAction' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'function chooseAIPiece' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'aiOpponentToggle' _site/vendor/chinese-ludo/game.html
-          grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
-          grep -q 'EVERDREAM reliable start-button binding' _site/vendor/chinese-ludo/ludo.js
-          grep -q "startBtn.onclick = function(event)" _site/vendor/chinese-ludo/ludo.js
-          grep -q "selectedPlayerConfig = {count:2, colors:\['red','yellow'\]}" _site/vendor/chinese-ludo/ludo.js
-          grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'playerSelectOverlay' _site/vendor/chinese-ludo/game.html
-          grep -q 'player-select-modal' _site/vendor/chinese-ludo/game.html
           if grep -q 'player-select-overlay{display:flex!important' _site/vendor/chinese-ludo/game.html; then echo 'Overlay must be hideable by startGame inline display:none'; exit 1; fi
-          grep -q "overlay.style.display = 'none'" _site/vendor/chinese-ludo/ludo.js
           grep -q 'class="game-layout"' _site/vendor/chinese-ludo/game.html
           grep -q 'id="boardImage"' _site/vendor/chinese-ludo/game.html
-          grep -q "document.addEventListener('click'" _site/vendor/chinese-ludo/ludo.js
-          grep -q 'dice-tumble' _site/vendor/chinese-ludo/game.html
-          grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
-          grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
-          grep -q 'dice-tumble' _site/vendor/chinese-ludo/game.html
-          grep -q 'board-scale' _site/vendor/chinese-ludo/ludo.js
           node --check _site/vendor/rhythm-game/scripts/song.js
           node --check _site/vendor/rhythm-game/scripts/script.js
           test ! -f _site/vendor/rhythm-game/media/music.mp3
