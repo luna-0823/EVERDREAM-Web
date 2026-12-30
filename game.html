@@ -51,22 +51,48 @@ let chosenMode="ai",chosenDifficulty="medium",frameStarted=false;
 function categoryRealm(g){return ({logic:"wisdom",word:"library",quiz:"library",strategy:"chess",arcade:"arena"})[g.category]||"wisdom";}
 function currentTitle(){if(custom)return custom[lang==="zh"?1:2];if(pixelMeta){const zh={"2048":"魔法2048","sudoku":"水晶数独","memory":"记忆秘境","reversi":"王国棋院","reactiontest":"极速反应","wordle":"神谕猜词"};return lang==="zh"&&zh[pixelId]?zh[pixelId]:pixelMeta.name;}return lang==="zh"?"未找到游戏":"Game not found";}
 function currentDesc(){if(custom)return custom[lang==="zh"?3:4];if(pixelMeta)return pixelMeta.description||pixelMeta.name;return "";}
+const originalText=new WeakMap();
+const phrasePairs=[
+["New Game","新游戏"],["Game Over","游戏结束"],["Try Again","再试一次"],["Your turn","你的回合"],["AI thinking","电脑思考中"],["Time left","剩余时间"],["High score","最高分"],["Your score","你的得分"],["Player 1","玩家1"],["Player 2","玩家2"],["Single Player","单人游戏"],["Two Players","双人游戏"],["Local Multiplayer","本地多人"],["Play against AI","与电脑对战"],["Choose a difficulty","选择难度"],["How to play","玩法说明"],["Instructions","游戏说明"],["Congratulations","恭喜"],["Game paused","游戏已暂停"],["Press any key","按任意键"],["Click to start","点击开始"],["Tap to start","点击开始"],["Match the pairs","完成配对"],["Find all pairs","找出所有配对"],["Connect four","四子连线"],["Guess the word","猜出单词"],["Guess the number","猜出数字"],["Memory Match","记忆配对"],["Time Attack","限时挑战"],["Best Score","最高分"],["Current Score","当前得分"],["Moves left","剩余步数"],["No moves left","没有剩余步数"],["You win!","你赢了！"],["You lose!","你输了！"],["It's a draw","平局"],["Game saved","游戏已保存"],["Save Game","保存游戏"],["Load Game","读取游戏"],["Start Game","开始游戏"],["Restart Game","重新开始"],["Back to Menu","返回菜单"],["Main Menu","主菜单"],["Select Mode","选择模式"],["Select Level","选择关卡"],["Select Player","选择玩家"],["Sound Effects","音效"],["Music Volume","音乐音量"],["On","开启"],["Off","关闭"],["Easy","简单"],["Medium","普通"],["Hard","困难"],["Expert","专家"],["Beginner","入门"],["Score","得分"],["Best","最佳纪录"],["Moves","步数"],["Time","时间"],["Level","关卡"],["Lives","生命"],["Attempts","尝试次数"],["Hint","提示"],["Undo","撤销"],["Redo","重做"],["Settings","设置"],["Difficulty","难度"],["Restart","重新开始"],["Pause","暂停"],["Resume","继续"],["Continue","继续"],["Start","开始"],["Play","开始游戏"],["Submit","提交"],["Guess","猜测"],["Next","下一步"],["Back","返回"],["Home","主页"],["Save","保存"],["Load","读取"],["Help","帮助"],["Close","关闭"],["Select","选择"],["Correct","正确"],["Incorrect","错误"],["Winner","获胜者"],["Draw","平局"],["Red","红方"],["Blue","蓝方"],["Green","绿方"],["Yellow","黄方"],["Player","玩家"],["Computer","电脑"],["AI","电脑"],["Roll Dice","掷骰子"],["Roll","掷骰子"],["Pass","跳过"],["Skip","跳过"],["Next Player","下一位玩家"],["Your Move","轮到你了"],["Waiting...","等待中…"]
+];
+const zhToEn={"开始":"Start","开始游戏":"Play","重新开始":"Restart","新游戏":"New Game","游戏结束":"Game Over","再试一次":"Try Again","你的回合":"Your turn","电脑思考中":"AI thinking","剩余时间":"Time left","最高分":"High score","你的得分":"Your score","玩家1":"Player 1","玩家2":"Player 2","单人游戏":"Single Player","双人游戏":"Two Players","本地多人":"Local Multiplayer","与电脑对战":"Play against AI","选择难度":"Choose a difficulty","玩法说明":"How to play","游戏说明":"Instructions","恭喜":"Congratulations","游戏已暂停":"Game paused","按任意键":"Press any key","点击开始":"Click to start","完成配对":"Match the pairs","找出所有配对":"Find all pairs","四子连线":"Connect four","猜出单词":"Guess the word","猜出数字":"Guess the number","限时挑战":"Time Attack","最佳纪录":"Best Score","当前得分":"Current Score","剩余步数":"Moves left","没有剩余步数":"No moves left","你赢了！":"You win!","你输了！":"You lose!","平局":"It's a draw","游戏已保存":"Game saved","保存游戏":"Save Game","读取游戏":"Load Game","开始游戏":"Start Game","重新开始":"Restart Game","返回菜单":"Back to Menu","主菜单":"Main Menu","选择模式":"Select Mode","选择关卡":"Select Level","选择玩家":"Select Player","音效":"Sound Effects","音乐音量":"Music Volume","开启":"On","关闭":"Off","简单":"Easy","普通":"Medium","困难":"Hard","专家":"Expert","入门":"Beginner","得分":"Score","步数":"Moves","时间":"Time","关卡":"Level","生命":"Lives","尝试次数":"Attempts","提示":"Hint","撤销":"Undo","重做":"Redo","设置":"Settings","难度":"Difficulty","暂停":"Pause","继续":"Continue","开始":"Start","提交":"Submit","猜测":"Guess","下一步":"Next","返回":"Back","主页":"Home","保存":"Save","读取":"Load","帮助":"Help","关闭":"Close","选择":"Select","正确":"Correct","错误":"Incorrect","获胜者":"Winner","红方":"Red","蓝方":"Blue","绿方":"Green","黄方":"Yellow","玩家":"Player","电脑":"Computer","掷骰子":"Roll Dice","跳过":"Skip","下一位玩家":"Next Player","轮到你了":"Your Move","等待中…":"Waiting..."};
 function translateFrame(){
  try{
-  const w=$("#gameFrame").contentWindow;
+  const frame=$("#gameFrame"),w=frame.contentWindow,doc=frame.contentDocument;
   w.localStorage.setItem(key,lang);
+  if(!doc||!doc.body)return;
+  doc.documentElement.lang=lang==="zh"?"zh-CN":"en";
   if(id==="skybound-flight"){
-   if(w.gameSettings&&w.updateLanguage){w.gameSettings.language=lang;w.updateLanguage();const sel=w.document.getElementById("languageSelect");if(sel)sel.value=lang;}
-   else{w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");}
-  }else{
-   w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
-   const doc=w.document;
-   const zh={"Start":"开始","Play":"开始游戏","Restart":"重新开始","New Game":"新游戏","Pause":"暂停","Resume":"继续","Score":"得分","Best":"最高分","Moves":"步数","Time":"时间","Hint":"提示","Undo":"撤销","Settings":"设置","Difficulty":"难度","Easy":"简单","Medium":"中等","Hard":"困难","Back":"返回","Home":"主页","Save":"保存","Load":"读取","Game Over":"游戏结束","You Win!":"你赢了！","Try Again":"再试一次","Submit":"提交","Guess":"猜测","Next":"下一步","Close":"关闭","Help":"帮助","Single Player":"单人游戏","Two Players":"双人游戏","Player 1":"玩家一","Player 2":"玩家二","Select":"选择","Continue":"继续"};
-   const en={"开始":"Start","开始游戏":"Play","重新开始":"Restart","新游戏":"New Game","暂停":"Pause","继续":"Resume","得分":"Score","最高分":"Best","步数":"Moves","时间":"Time","提示":"Hint","撤销":"Undo","设置":"Settings","难度":"Difficulty","简单":"Easy","中等":"Medium","困难":"Hard","返回":"Back","主页":"Home","保存":"Save","读取":"Load","游戏结束":"Game Over","你赢了！":"You Win!","再试一次":"Try Again","提交":"Submit","猜测":"Guess","下一步":"Next","关闭":"Close","帮助":"Help","单人游戏":"Single Player","双人游戏":"Two Players","玩家一":"Player 1","玩家二":"Player 2","选择":"Select","继续":"Continue"};
-   const map=lang==="zh"?zh:en;
-   const walk=n=>{if(n.nodeType===3){const v=n.nodeValue.trim();if(map[v])n.nodeValue=n.nodeValue.replace(v,map[v]);}else if(n.nodeType===1){if(n.placeholder&&map[n.placeholder])n.placeholder=map[n.placeholder];if(n.title&&map[n.title])n.title=map[n.title];n.childNodes.forEach(walk);}};
-   walk(doc.body);
+   if(w.gameSettings&&w.updateLanguage){w.gameSettings.language=lang;w.updateLanguage();const sel=doc.getElementById("languageSelect");if(sel)sel.value=lang;}
+   else w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
   }
+  const localize=value=>{
+   if(lang==="en"){
+    let out=value;
+    Object.keys(zhToEn).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(zhToEn[k]);});
+    return out;
+   }
+   let out=value;
+   for(const [en,zh] of phrasePairs)out=out.replace(new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),zh);
+   return out;
+  };
+  const walk=node=>{
+   if(node.nodeType===3){
+    if(!originalText.has(node))originalText.set(node,node.nodeValue);
+    const original=originalText.get(node);
+    node.nodeValue=localize(original);
+   }else if(node.nodeType===1){
+    ["placeholder","title","aria-label","alt"].forEach(attr=>{
+     if(node.hasAttribute(attr)){
+      const store="data-everdream-original-"+attr;
+      if(!node.hasAttribute(store))node.setAttribute(store,node.getAttribute(attr));
+      node.setAttribute(attr,localize(node.getAttribute(store)));
+     }
+    });
+    node.childNodes.forEach(walk);
+   }
+  };
+  walk(doc.body);
  }catch(e){}
 }
 function render(){
