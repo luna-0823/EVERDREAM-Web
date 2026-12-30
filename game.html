@@ -23,7 +23,7 @@ body.game-shell .player-setup h2{font-size:17px}
  body.game-shell .play-head h1{font-size:16px}
  body.game-shell .play-description{font-size:10px}
 }
-.play-main{max-width:1320px;margin:auto;padding:18px clamp(10px,2.5vw,30px)}.play-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}.play-head h1{font:500 25px var(--serif);margin:4px 0}.play-head a{color:var(--gold);font-size:12px}.play-head button{background:#1b2943;color:var(--ink);border:1px solid var(--line);padding:8px 13px;cursor:pointer}.play-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.realm-tag{font-size:11px;color:var(--gold);border:1px solid #d6bd8055;padding:4px 9px}.play-description,.vendor-note{color:var(--muted);font-size:12px;margin:8px 0}.vendor-frame{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--line);background:#fff}@media(max-width:650px){.play-main{padding:12px 8px}.play-head h1{font-size:20px}.vendor-frame{height:calc(100dvh - 190px);min-height:520px}}
+.play-main{max-width:1320px;margin:auto;padding:18px clamp(10px,2.5vw,30px)}.play-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.play-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}.play-head h1{font:500 25px var(--serif);margin:4px 0}.play-head a{color:var(--gold);font-size:12px}.play-head button{background:#1b2943;color:var(--ink);border:1px solid var(--line);padding:8px 13px;cursor:pointer}.play-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.realm-tag{font-size:11px;color:var(--gold);border:1px solid #d6bd8055;padding:4px 9px}.play-description,.vendor-note{color:var(--muted);font-size:12px;margin:8px 0}.vendor-frame{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--line);background:#fff}@media(max-width:650px){.play-main{padding:12px 8px}.play-head h1{font-size:20px}.vendor-frame{height:calc(100dvh - 190px);min-height:520px}}
 
 .player-setup{margin:14px auto 16px;max-width:680px;padding:18px;background:linear-gradient(145deg,#1b2943,#111b30);border:1px solid #d8bd8055;box-shadow:0 14px 34px #02081755}
 .player-setup[hidden]{display:none}
@@ -83,9 +83,29 @@ body.game-shell .vendor-frame{position:absolute;inset:0;width:100%;height:100%;t
  body.game-shell .play-head button{white-space:nowrap}
  body.game-shell .play-meta h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* Per-game instructions dialog */
+.game-guide-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.game-guide-backdrop[hidden]{display:none}
+.game-guide-dialog{width:min(620px,100%);max-height:min(82dvh,760px);overflow:auto;background:linear-gradient(150deg,#1a2946,#0d172d);border:1px solid #d9bd7a77;box-shadow:0 24px 80px #0009;color:var(--ink);padding:clamp(18px,4vw,30px);position:relative}
+.game-guide-kicker{color:var(--gold);font:600 10px var(--serif);letter-spacing:.2em;margin:0 0 8px}
+.game-guide-dialog h2{font:500 clamp(25px,5vw,34px)/1.2 var(--serif);margin:0 38px 8px 0}
+.game-guide-lead{color:#d4dbea;font-size:13px;line-height:1.8;margin:0 0 18px}
+.game-guide-section{border-top:1px solid var(--line);padding:13px 0}
+.game-guide-section h3{font:600 13px var(--serif);color:var(--gold);margin:0 0 6px}
+.game-guide-section p,.game-guide-section li{font-size:12px;line-height:1.8;color:#d0d8e7}
+.game-guide-section p{margin:0}
+.game-guide-section ul{margin:0;padding-left:19px}
+.game-guide-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.game-guide-actions button{border:1px solid #e6c98c;background:#d3b778;color:#172033;padding:10px 19px;font-weight:600;cursor:pointer;min-height:42px}
+.game-guide-close{position:absolute;right:14px;top:13px;width:36px;height:36px;border:1px solid var(--line);background:#ffffff0a;color:var(--ink);font-size:21px;cursor:pointer}
+#openGameGuide{background:#1b2943;color:var(--ink);border:1px solid #d6bd8055;padding:5px 10px;font-size:11px;cursor:pointer}
+@media(max-width:520px){.play-actions{gap:5px}.play-actions button{padding:5px 7px}.game-guide-backdrop{padding:10px}.game-guide-dialog{max-height:88dvh;padding:18px 15px}.game-guide-section{padding:10px 0}.game-guide-actions button{width:100%}}
+
 </style></head><body class="game-shell">
 <header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">✧</span><span>EVERDREAM</span></a><div class="toolbar"><button class="tool-button" id="languageToggle">EN</button></div></header>
-<main class="play-main"><div class="play-head"><div><a id="backLink" href="./index.html">← 返回十座岛屿</a><div class="play-meta"><span class="realm-tag" id="realmTag"></span><h1 id="gameTitle"></h1></div></div><button id="restartGame">重新开始</button></div><p class="play-description" id="gameDescription"></p><section id="playerSetup" class="player-setup" hidden></section><div class="frame-slot"><iframe class="vendor-frame" id="gameFrame" title="EVERDREAM game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe></div><p class="vendor-note" id="vendorNote"></p></main>
+<main class="play-main"><div class="play-head"><div><a id="backLink" href="./index.html">← 返回十座岛屿</a><div class="play-meta"><span class="realm-tag" id="realmTag"></span><h1 id="gameTitle"></h1></div></div><div class="play-actions"><button id="openGameGuide" type="button">玩法说明</button><button id="restartGame">重新开始</button></div></div><p class="play-description" id="gameDescription"></p><section id="playerSetup" class="player-setup" hidden></section><div class="frame-slot"><iframe class="vendor-frame" id="gameFrame" title="EVERDREAM game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe></div><p class="vendor-note" id="vendorNote"></p></main>
+<div class="game-guide-backdrop" id="gameGuideDialog" hidden data-no-translate><section class="game-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="gameGuideTitle"><button class="game-guide-close" id="closeGameGuide" type="button" aria-label="Close">×</button><p class="game-guide-kicker" id="gameGuideKicker">HOW TO PLAY</p><h2 id="gameGuideTitle"></h2><p class="game-guide-lead" id="gameGuideLead"></p><div class="game-guide-section"><h3 id="gameGuideGoalLabel"></h3><p id="gameGuideGoal"></p></div><div class="game-guide-section"><h3 id="gameGuideControlsLabel"></h3><ul id="gameGuideControls"></ul></div><div class="game-guide-section"><h3 id="gameGuideStepsLabel"></h3><ol id="gameGuideSteps"></ol></div><div class="game-guide-section"><h3 id="gameGuideTipLabel"></h3><p id="gameGuideTip"></p></div><div class="game-guide-actions"><button id="confirmGameGuide" type="button"></button></div></section></div>
 <script src="./language-runtime.js"></script><script src="./vendor/pixel-arcade/js/catalog.js"></script>
 <script>
 (function(){
@@ -118,15 +138,77 @@ let chosenMode="ai",chosenDifficulty="medium",frameStarted=false;
 function categoryRealm(g){return ({logic:"wisdom",word:"library",quiz:"library",strategy:"chess",arcade:"arena"})[g.category]||"wisdom";}
 const gameTitlesZh={"2048":"魔法2048","sudoku":"水晶数独","memory":"记忆秘境","reversi":"王国棋院","reactiontest":"极速反应","wordle":"神谕猜词","connect4":"四子棋","checkers":"国际跳棋","chesstinychess":"迷你国际象棋","tictactoe":"井字棋","pong":"乒乓球","baghchal":"虎羊棋","farkle":"法克尔骰子","liarsdice":"吹牛骰","snakesladders":"蛇梯棋","sprouts":"萌芽游戏","tablamorris":"九人磨坊","pachisilite":"帕奇西棋","dominoeschain":"多米诺接龙","dominoessolitaire":"单人多米诺","fanorona":"法诺罗纳棋","royalur":"乌尔王族游戏","seega":"塞加棋","senet":"塞内特棋","tablut":"维京棋","tttnotakto":"反井字棋","worldle":"世界猜谜","yajilin":"矢切谜题","yachtdice":"游艇骰子"};
 function localizeGameDescription(text){let out=String(text||"");if(lang==="en")return out;const pairs=[["Flip the cards","翻开卡片"],["Match the pairs","完成配对"],["Find the pairs","寻找配对"],["Connect four","四子连线"],["Guess the word","猜出单词"],["Guess the country","猜出国家"],["Solve the puzzle","解开谜题"],["Classic board game","经典棋盘游戏"],["vs AI","对战电脑"],["Two players","双人游戏"],["Single player","单人游戏"],["Local multiplayer","本地多人"],["Your turn","你的回合"],["AI thinking","电脑思考中"],["Game over","游戏结束"],["You win","你赢了"],["You lose","你输了"],["Try again","再试一次"],["New game","新游戏"],["Start game","开始游戏"],["Restart","重新开始"],["Score","得分"],["Best","最佳纪录"],["Moves","步数"],["Time","时间"],["Hint","提示"],["Difficulty","难度"],["Easy","简单"],["Medium","普通"],["Hard","困难"],["Player 1","玩家1"],["Player 2","玩家2"]];for(const pair of pairs)out=out.split(pair[0]).join(pair[1]);return out;}
+const guideSpecific={
+ "2048":{zh:["合并数字方块，得到更高数字。","用方向键或在棋盘上滑动，让所有方块向同一方向移动；相同数字碰撞时会合并。","达到目标数字或尽可能提高分数。","每次移动后都会出现新方块，避免把棋盘填满。"],en:["Combine numbered tiles to create higher values.","Use the arrow keys or swipe the board. Tiles with the same value merge when they collide.","Reach the target tile or achieve the highest score you can.","A new tile appears after each move, so avoid filling the board."]},
+ "sudoku":{zh:["在每一行、每一列和每个九宫格中填入1至9，数字不能重复。","点击空格后选择数字；根据已有数字进行排除推理。","所有空格正确填满即完成。","先寻找候选数字最少的格子，不要凭猜测连续填数。"],en:["Fill every row, column and 3×3 box with digits 1–9 without repeats.","Select an empty cell and enter a number using the available controls.","Complete every cell correctly to solve the puzzle.","Start with cells that have the fewest possible candidates; use logic rather than guessing."]},
+ "memory":{zh:["找出所有相同图案的配对。","每次翻开两张牌，记住图案和位置；不匹配时牌会盖回。","在尽量少的步数内配完所有牌。","记住已经出现过的图案位置。"],en:["Find all matching pairs of cards.","Reveal two cards per turn and remember their symbols and positions. Non-matching cards are turned back over.","Match every pair in as few moves as possible.","Remember the positions of symbols you have already seen."]},
+ "reversi":{zh:["通过夹住对手棋子来翻转它们，结束时棋子较多的一方获胜。","黑白双方轮流落子；新棋子必须在横、竖或斜线上夹住至少一枚对方棋子。","棋盘填满或双方都无法落子时结束，计算棋子数量。","优先争取角落，避免轻易把角落旁边的位置让给对手。"],en:["Capture the opponent's pieces by trapping them between your pieces. The player with the most pieces wins.","Take turns placing a piece so that one or more opponent pieces are bracketed in a straight line horizontally, vertically or diagonally.","The game ends when the board is full or neither player can move. Count the pieces to decide the winner.","Corners are valuable. Avoid giving your opponent easy access to them."]},
+ "connect4":{zh:["先让自己的四枚棋子在横向、纵向或斜向连成一线。","每回合把一枚棋子投入列中，棋子会落到该列最低的空位。","率先连成四子的一方获胜。","落子时既要创造自己的连线，也要阻止对手即将完成的连线。"],en:["Connect four of your pieces in a horizontal, vertical or diagonal line.","Take turns dropping one piece into a column. It occupies the lowest available space.","The first player to connect four wins.","Build your own threats while blocking your opponent's immediate winning line."]},
+ "tictactoe":{zh:["把自己的三个标记连成横线、竖线或斜线。","两名玩家轮流在3×3棋盘的空格中落下自己的标记。","先连成一线者获胜；棋盘填满则平局。","优先占据中心或角落，并留意对手的两连威胁。"],en:["Make a line of three of your marks horizontally, vertically or diagonally.","Two players take turns placing their marks in empty squares on the 3×3 grid.","The first to make a line wins. A full board with no line is a draw.","Use the centre and corners thoughtfully, and block an opponent's two-in-a-row threat."]},
+ "skybound-flight":{zh:["驾驶棋子绕棋盘飞行，让自己的棋子率先抵达终点。","按掷骰结果选择棋子移动；依照棋盘格和起飞规则行动。支持同设备多人或与AI对战。","按本局规则将自己的棋子全部送入终点区域。","起飞、跳跃、撞回等特殊规则以游戏内提示为准。"],en:["Race your aircraft pieces around the board and bring them safely to the finish.","Roll the die and choose a piece to move. Follow the board's launch and movement rules. Play locally or against AI.","Move all of your pieces into the finish area according to the match rules.","Follow the in-game prompts for special launch, jump and capture rules."]},
+ "hextris":{zh:["旋转中心六边形，让落下的方块与同色方块相连并消除。","使用左右方向键或屏幕触控旋转六边形；留意方块落在哪一侧。","持续消除方块并避免堆叠到外圈边界。","提前观察落点，尽量连续消除。"],en:["Rotate the central hexagon to connect falling blocks with blocks of the same color.","Use the left and right arrow keys or touch controls to rotate the hexagon and position each falling block.","Clear blocks continuously and prevent the stack from reaching the outer boundary.","Plan placements ahead to create chain clears."]}
+};
+function guideCopy(){
+ const specific=guideSpecific[id]|| (pixelId?guideSpecific[pixelId]:null);
+ if(specific)return specific[lang];
+ const cat=custom?({ "dream-farm":"simulation","starlight-journey":"adventure","starmoon-atelier":"creative","midnight-case":"mystery","rhythm-stars":"rhythm","wonder-party":"party","skybound-flight":"strategy","hextris":"arcade"})[id]:"";
+ const category=pixelMeta?.category||cat||"logic";
+ const zh={
+ logic:["观察题目条件，运用逻辑、数字或空间推理找到答案。","根据游戏界面点击、选择、拖动或输入答案；具体操作以游戏内控件为准。","完成当前谜题或关卡即可推进；部分游戏以分数或用时评价。","遇到困难时先检查规则和已知条件，逐步排除不可能选项。"],
+ word:["根据提示拼出单词、识别词语或完成文字挑战。","点击字母、键盘输入或选择答案；提交前检查拼写和位置。","在次数或时间限制内答对题目，或完成全部词语目标。","留意提示、字母数量和已确认的位置；不同词语游戏规则可能不同。"],
+ quiz:["阅读题目并选择或输入正确答案。","点击选项或使用输入框作答，提交后查看反馈。","按游戏要求答对题目或取得目标分数。","先读完整题目，再排除明显错误的选项。"],
+ strategy:["根据棋盘或卡牌规则轮流行动，规划布局并争取优势。","点击或触摸棋子、格子或卡牌完成行动；双人游戏通常轮流操作。","按该游戏规则达成胜利条件，或在对局结束时取得更好结果。","先熟悉合法行动范围，再考虑下一步和对手可能的回应。"],
+ arcade:["通过快速操作、躲避、匹配或控制角色完成挑战。","通常使用方向键、鼠标或屏幕触控；开始后留意游戏内按键提示。","达到目标分数、完成关卡或尽可能坚持更久。","注意节奏和边界，手机上优先使用屏幕提供的触控区域。"],
+ simulation:["通过点击界面管理资源、完成任务并逐步发展。","选择物品或设施进行互动，按界面提示收集、建造、升级或保存。","完成阶段目标并持续发展你的经营内容。","先查看资源和任务提示，避免在不清楚用途时消耗稀缺资源。"],
+ adventure:["探索场景，与对象互动，收集线索或物品并推进故事。","点击场景中的可交互对象，阅读文本并选择行动；留意背包和任务提示。","完成当前章节目标、解开谜题或推进到故事结局。","仔细检查场景和对话，重要物品可能用于后续谜题。"],
+ rhythm:["跟随节拍，在音符到达判定区域时进行对应操作。","根据屏幕轨道提示点击、触摸或按下对应按键；尽量贴合节奏。","完成曲目并争取更高准确率和连击。","不要只盯着单个音符，提前观察接下来出现的节奏。"],
+ mystery:["调查场景、收集证据并结合线索判断事件真相。","点击可疑物品和人物，阅读证词，必要时在证据之间建立联系。","找出关键线索并完成案件判断或故事目标。","注意证词矛盾和物品细节，不要过早下结论。"],
+ creative:["选择素材、服装或配件，组合并调整你的创作。","点击分类选择项目，尝试不同组合；使用保存或导出功能保留作品（若提供）。","完成满意的造型或设计，并按游戏提供的方式保存。","可以反复替换和比较，不必一次完成。"],
+ party:["按照轮次和倒计时完成题目或小游戏，与同场玩家比较结果。","把设备交给当前玩家，按屏幕提示输入或选择；轮到下一位时传递设备。","按本局计分规则获得更高分数或完成更多挑战。","开始前确认玩家顺序，并留意每轮时间限制。"]
+ }[category]||["阅读游戏目标并完成当前挑战。","使用游戏界面提供的点击、触控、键盘或鼠标操作。","按照屏幕提示完成关卡或达成胜利条件。","首次游玩时先观察界面提示，熟悉操作后再挑战。"];
+ const en={
+ logic:["Read the clues and use logic, number or spatial reasoning to solve the puzzle.","Tap, click, drag or enter answers using the controls shown in the game.","Solve the current puzzle or level. Some games also score your time or points.","Check the rules and known clues, then eliminate impossible options step by step."],
+ word:["Use the clues to form words, identify terms or complete a word challenge.","Select letters, type with the keyboard or choose an answer. Check spelling before submitting.","Answer within the available attempts or time, or complete the word objectives.","Use hints, word length and confirmed letter positions; rules vary by game."],
+ quiz:["Read each question and select or enter the correct answer.","Tap an option or use the input field, then submit to see feedback.","Answer the required questions or reach the target score.","Read the full question before eliminating unlikely options."],
+ strategy:["Take turns according to the board or card rules and plan your moves.","Tap or click a piece, cell or card to make a move. Local multiplayer games usually take turns on one device.","Meet the game's victory condition or finish with the best result.","Learn legal moves first, then consider your opponent's likely response."],
+ arcade:["Use quick actions to dodge, match, steer or control the game.","Controls commonly use arrow keys, mouse or touch. Check the in-game prompts when play begins.","Reach the target score, clear the level or survive as long as possible.","Watch the rhythm and boundaries. On phones, use the on-screen touch controls when available."],
+ simulation:["Manage resources, complete tasks and gradually develop your world.","Select objects or facilities to interact; follow prompts to collect, build, upgrade or save.","Complete stage goals and continue developing your project.","Check resources and tasks before spending scarce items."],
+ adventure:["Explore locations, interact with objects and collect items to advance the story.","Tap interactive objects, read the text and choose actions. Check inventory and quest prompts.","Complete the current chapter objective, solve puzzles or reach a story ending.","Inspect scenes and dialogue carefully; items may be needed for later puzzles."],
+ rhythm:["Follow the beat and act when notes reach the judgement area.","Tap, touch or press the indicated control for each lane, keeping time with the rhythm.","Finish the track and aim for higher accuracy and combos.","Watch upcoming notes rather than focusing on only one at a time."],
+ mystery:["Investigate scenes, collect evidence and connect clues to understand what happened.","Tap suspicious objects and characters, read statements and connect evidence when available.","Find the key clues and complete the case or story objective.","Look for contradictions and small details before making a conclusion."],
+ creative:["Choose materials, outfits or accessories and combine them into a design.","Tap categories to select items and try different combinations. Use save or export if available.","Finish a look or design you like and save it using the game's options.","Experiment freely; you can replace and compare choices."],
+ party:["Take turns completing prompts or mini-challenges before time runs out.","Pass the device to the current player and follow the on-screen instructions; hand it over for the next turn.","Score higher or complete more challenges according to the round rules.","Confirm player order before starting and watch each round's timer."]
+ }[category]||["Read the objective and complete the current challenge.","Use the click, touch, keyboard or mouse controls provided by the game.","Follow the on-screen instructions to clear the level or meet its victory condition.","Watch the on-screen hints first, then try the challenge."]; 
+ return lang==="zh"?zh:en;
+}
+function renderGuide(){
+ const copy=guideCopy(),labels=lang==="zh"?{kicker:"HOW TO PLAY · 玩法指南",goal:"游戏目标",controls:"操作方式",steps:"玩法流程",tip:"小提示",close:"我知道了",lead:"开始游戏前，先了解目标和基本操作。你可以随时关闭这份说明。"}:{kicker:"HOW TO PLAY",goal:"Objective",controls:"Controls",steps:"How to play",tip:"Tips",close:"Got it",lead:"Learn the objective and basic controls before you begin. You can close this guide at any time."};
+ $("#gameGuideKicker").textContent=labels.kicker;$("#gameGuideTitle").textContent=currentTitle();$("#gameGuideLead").textContent=labels.lead;
+ $("#gameGuideGoalLabel").textContent=labels.goal;$("#gameGuideControlsLabel").textContent=labels.controls;$("#gameGuideStepsLabel").textContent=labels.steps;$("#gameGuideTipLabel").textContent=labels.tip;
+ $("#gameGuideGoal").textContent=copy[0];$("#gameGuideControls").innerHTML="<li>"+copy[1]+"</li>";$("#gameGuideSteps").innerHTML="<li>"+copy[2]+"</li>";$("#gameGuideTip").textContent=copy[3];$("#confirmGameGuide").textContent=labels.close;$("#closeGameGuide").setAttribute("aria-label",lang==="zh"?"关闭玩法说明":"Close game guide");
+}
+function showGameGuide(){renderGuide();$("#gameGuideDialog").hidden=false;document.body.style.overflow="hidden";}
+function hideGameGuide(){$("#gameGuideDialog").hidden=true;document.body.style.overflow="";}
 function currentTitle(){if(custom)return custom[lang==="zh"?1:2];if(pixelMeta)return lang==="zh"?(gameTitlesZh[pixelId]||pixelMeta.name):pixelMeta.name;return lang==="zh"?"未找到游戏":"Game not found";}
 function currentDesc(){if(custom)return custom[lang==="zh"?3:4];if(pixelMeta)return localizeGameDescription(pixelMeta.description||pixelMeta.name);return "";}
-function translateFrame(){
+function syncFrameLanguage(win){
  try{
-  const frame=$("#gameFrame"),w=frame.contentWindow,doc=frame.contentDocument;
-  w.localStorage.setItem(key,lang);
-  w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+  win.localStorage.setItem(key,lang);
+  if(win!==window&&!win.document.getElementById("everdream-language-runtime")){
+   const script=win.document.createElement("script");
+   script.id="everdream-language-runtime";
+   script.src=new URL("./language-runtime.js",location.href).href;
+   script.onload=()=>win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+   win.document.head.appendChild(script);
+  }else win.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+  Array.from(win.document.querySelectorAll("iframe")).forEach(child=>{
+   child.addEventListener("load",()=>{try{syncFrameLanguage(child.contentWindow);}catch(e){}},{once:true});
+   try{syncFrameLanguage(child.contentWindow);}catch(e){}
+  });
  }catch(e){}
 }
+function translateFrame(){syncFrameLanguage($("#gameFrame").contentWindow);}
+
 function render(){
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  $("#languageToggle").textContent=lang==="zh"?"EN":"中文";
@@ -140,7 +222,7 @@ function render(){
  $("#vendorNote").textContent=(lang==="zh"?"开源来源：":"Open-source source: ")+(custom?custom[6]:"Pixel Arcade · MIT");
  renderSetup();
 }
-$("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);window.EVERDREAM_I18N&&window.EVERDREAM_I18N.setLanguage(lang);render();translateFrame();};
+$("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);window.EVERDREAM_I18N&&window.EVERDREAM_I18N.setLanguage(lang);render();translateFrame();if(!$("#gameGuideDialog").hidden)renderGuide();};
 $("#restartGame").onclick=()=>{if(pixelId&&setupModes[pixelId])launchConfigured(setupModes[pixelId]);else $("#gameFrame").contentWindow.location.reload();};
 function renderSetup(){
  const cfg=pixelId&&setupModes[pixelId],panel=$("#playerSetup"),frame=$("#gameFrame");
@@ -242,5 +324,11 @@ $("#gameFrame").addEventListener("load",()=>{
  }catch(e){console.error("EVERDREAM game frame initialization failed",e);}
 });
 render();
+$("#openGameGuide").onclick=showGameGuide;
+$("#closeGameGuide").onclick=hideGameGuide;
+$("#confirmGameGuide").onclick=hideGameGuide;
+$("#gameGuideDialog").addEventListener("click",e=>{if(e.target.id==="gameGuideDialog")hideGameGuide();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#gameGuideDialog").hidden)hideGameGuide();});
+showGameGuide();
 })();
 </script></body></html>
