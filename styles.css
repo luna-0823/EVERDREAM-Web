@@ -112,3 +112,24 @@ body.compact .topbar{background:#080e20}body.compact .main-nav a:last-child{disp
  .realm-card-desc{max-width:100%;padding-right:0}
  .realm-card-enter{margin-top:10px}
 }
+
+/* Cross-browser mobile baseline: iOS Safari, Android Chrome and embedded mobile browsers. */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body{ min-width:0; }
+a,button,input,select,textarea,[role="button"]{ touch-action:manipulation; }
+img,video,canvas,svg,iframe{ max-width:100%; }
+.simple-hub{ min-height:100vh; min-height:100svh; }
+.simple-hub .topbar{ padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right)); }
+@media(max-width:720px){
+  .simple-main{ width:100%; max-width:100%; padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right)); }
+  .realm-home{ padding-top:clamp(24px,6vw,38px); }
+  .simple-tools{ min-width:0; flex-wrap:wrap; }
+  .simple-tools input,.simple-tools select{ min-width:0; max-width:100%; font-size:16px; }
+}
+@media(max-width:380px){
+  .realm-island-card{ min-width:0; padding-left:13px; padding-right:13px; }
+  .realm-card-bottom{ gap:8px; }
+  .realm-card-bottom strong{ overflow-wrap:anywhere; }
+  .realm-card-count{ font-size:17px; }
+}
+@supports(height:100dvh){ .simple-hub{ min-height:100dvh; } }
