@@ -27,6 +27,7 @@ jobs:
       - name: Verify launcher JavaScript
         run: |
           node --check app.js
+          node --check realm.js
           node --check games.js
           test -f game.html
 
