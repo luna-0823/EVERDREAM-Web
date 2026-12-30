@@ -1,34 +1,53 @@
 # EVERDREAM — The Kingdom of Endless Play
 
-A zero-cost bilingual browser game collection hosted on GitHub Pages.
+A zero-cost bilingual browser game kingdom hosted on GitHub Pages.
 
 ## Play
 https://luna-0823.github.io/EVERDREAM-Web/
 
-## The Ten Realms
-1. Wisdom Temple / 智慧圣殿 — Puzzle: Crystal Sudoku, Arcane 2048, Memory Match.
-2. Moonlight Town / 月光小镇 — Simulation: Dream Farm.
-3. Starlight Forest / 星辰森林 — Adventure: Starlight Journey.
-4. Starmoon Atelier / 星月衣坊 — Creative dress-up: Starmoon Atelier.
-5. Mist Archive / 迷雾档案馆 — Mystery: Midnight Case.
-6. Kingdom Chess Hall / 王国棋院 — Strategy board games: Skybound Flight, Royal Reversi.
-7. Lightning Arena / 闪电竞技场 — Reaction arcade: Quick Reflex.
-8. Starlit Library / 星语图书馆 — Word games: Word Oracle.
-9. Hall of Melody / 音律殿堂 — Music rhythm: Rhythm Stars.
-10. Wonder Carnival / 欢乐嘉年华 — Local party: Wonder Party.
+## 307 games across the Ten Realms
+EVERDREAM integrates the full **300-game Pixel Arcade catalogue** plus seven additional open-source games. The catalogue is loaded from the upstream manifest at build/runtime, not manually re-created as a short sample list.
 
-## AI
-- Skybound Flight: optional local rule-based computer opponent added to the upstream Chinese Ludo engine. It selects moves using launch, finish and capture priorities; no paid model/API.
-- Royal Reversi: reuses Pixel Arcade's existing positional AI.
-- Games without opponent-style gameplay do not call a remote AI service.
+| Realm | Category | Games |
+|---|---|---:|
+| 智慧圣殿 · Temple of Wisdom | Logic & puzzles | 77 |
+| 月光小镇 · Moonlight Town | Simulation | 1 |
+| 星辰森林 · Starlight Forest | Adventure | 1 |
+| 星月衣坊 · Starmoon Atelier | Creative dress-up | 1 |
+| 迷雾档案馆 · Mist Archive | Mystery | 1 |
+| 王国棋院 · Kingdom Chess Hall | Strategy board games + Flight Chess | 58 |
+| 闪电竞技场 · Lightning Arena | Arcade & reflex | 63 |
+| 星语图书馆 · Starlit Library | Word + quiz | 103 |
+| 音律殿堂 · Hall of Melody | Music & rhythm | 1 |
+| 欢乐嘉年华 · Wonder Carnival | Local party | 1 |
+| **Total** | | **307** |
 
-## In-game language and responsive layout
-- The EVERDREAM game shell has a Chinese/English switch on the game page.
-- Chinese Ludo receives the selected language inside the game and has its own native language control.
-- Other upstream games receive the shared language setting and a best-effort common UI translation layer. Some story-specific or long-form upstream content may remain in its original language until individually translated.
-- The game shell and Ludo board are responsive for desktop and mobile layouts.
+The 300 Pixel Arcade games are grouped using their upstream manifest categories:
+- logic: 77 → Wisdom Temple
+- strategy: 57 → Kingdom Chess Hall
+- arcade: 63 → Lightning Arena
+- word: 57 + quiz: 46 → Starlit Library
 
-## Open-source integration
-GitHub Actions downloads pinned upstream commits and stages them under `vendor/` before publishing. Licenses and source commits are listed in `licenses/THIRD-PARTY-NOTICES.md`.
+Seven additional games fill the other realm experiences: Chinese Ludo, floating-island farm, interactive-fiction adventure, dress-up atelier, mystery investigation, rhythm challenge, and local party game. Existing games such as Sudoku, 2048, Memory, Reversi, Reaction Test and Wordle are not duplicated; they use their Pixel Arcade catalogue entries.
 
-No paid APIs, servers, accounts or purchased assets are used. Some upstream games use free public CDNs and require internet access.
+## Full game integration
+- Pixel Arcade upstream catalogue: 300 manifest entries and 300 corresponding game scripts, pinned to a fixed commit.
+- Each island has a dedicated catalogue page with search, difficulty and player-mode filters.
+- Each Pixel Arcade game opens through the original upstream deep-link router inside an isolated EVERDREAM player page.
+- Games marked with the upstream `ai` or `versus-ai` tags are identified in the catalogue. Flight Chess has an additional local heuristic AI opponent; Reversi keeps its upstream positional AI.
+- The EVERDREAM game player includes a Chinese/English switch and a common UI translation layer. Long-form game-specific text may remain in its upstream language until individually localized.
+- Layouts adapt across desktop, tablet and phone widths.
+
+## Open-source and zero-cost policy
+GitHub Actions downloads pinned upstream commits and stages the games under `vendor/` before publishing. Source commits and license notices are in `licenses/THIRD-PARTY-NOTICES.md`.
+
+No paid API, server, account or purchased asset is required. Some upstream mini-games use free public data endpoints or public CDNs and therefore need an internet connection.
+
+## Build verification
+The Pages workflow verifies:
+- the Pixel Arcade catalogue contains exactly 300 entries;
+- category totals match 77 logic, 57 word, 63 arcade, 57 strategy and 46 quiz;
+- all 300 corresponding `js/games/<id>.js` modules exist;
+- the ten-realm catalogue pages and game player are present;
+- upstream license files are retained;
+- Flight Chess AI, language and responsive-board patches pass JavaScript syntax checks.
