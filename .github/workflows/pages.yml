@@ -28,6 +28,7 @@ jobs:
         run: |
           node --check app.js
           node --check realm.js
+          node --check language-runtime.js
           node --check games.js
           test -f game.html
 
@@ -241,6 +242,7 @@ jobs:
           test -f _site/vendor/pixel-arcade/js/catalog.js
           test -f _site/realm.html
           test -f _site/realm.js
+          test -f _site/language-runtime.js
           node --check _site/app.js
           node --check _site/realm.js
           python3 - <<'PY'
