@@ -31,6 +31,20 @@ jobs:
           node --check language-runtime.js
           node --check games.js
           test -f game.html
+          grep -q 'installResponsiveGameFrame' game.html
+          grep -q 'ResizeObserver' game.html
+          grep -q 'viewport-fit=cover' game.html
+          grep -q 'orientation:landscape' game.html
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("game.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          for i, script in enumerate(scripts):
+              Path(f"/tmp/everdream-inline-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline scripts for syntax checks")
+          PY
+          for f in /tmp/everdream-inline-*.js; do node --check "$f"; done
 
       - name: Prepare static site
         run: |
