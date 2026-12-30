@@ -8,13 +8,13 @@
 | 03 | 星辰森林 · Starlight Forest | 冒险剧情 | 星辰旅途 |
 | 04 | 星月衣坊 · Starmoon Atelier | 创意装扮 | 星月衣坊 |
 | 05 | 迷雾档案馆 · Mist Archive | 推理游戏 | 午夜档案 |
-| 06 | 王国棋院 · Kingdom Chess Hall | 策略桌游 | 王国棋院黑白棋 |
+| 06 | 王国棋院 · Kingdom Chess Hall | 策略桌游 | 天空竞速·飞行棋、王国棋院黑白棋 |
 | 07 | 闪电竞技场 · Lightning Arena | 反应竞技 | 六角方块及街机游戏 |
 | 08 | 星语图书馆 · Starlit Library | 文字游戏 | 神谕猜词 |
 | 09 | 音律殿堂 · Hall of Melody | 音乐节奏 | 星音节拍 |
 | 10 | 欢乐嘉年华 · Wonder Carnival | 多人派对 | 欢乐派对 |
 
-## Game replacement
+## Game integration\n- Skybound Flight uses ZTMYO/MinimalistAeroplaneChess pinned at bfb5573358a27d8ec7798c9414c5c3deb0ae5a3b (AGPL-3.0). It is built as a static frontend for local 2–4 player and local AI play. Online rooms are disabled because GitHub Pages cannot host the project WebSocket backend. Complete corresponding source is published under vendor/flight-chess-source.\n\n## Game replacement
 - Removed Skybound Flight / Chinese Ludo from the public catalogue and deployment pipeline.
 - Added Hextris to Lightning Arena.
 - Upstream: https://github.com/Hextris/hextris
@@ -34,7 +34,7 @@
 - Realm catalogue uses two columns on desktop and one column on narrow screens.
 - Imported games remain isolated in same-origin iframes.
 
-## Acceptance tests
+## Acceptance tests\n- Flight Chess opens from Kingdom Chess Hall and supports local multiplayer / AI modes without a backend.
 - Hextris appears in Lightning Arena and opens from its game card.
 - Flight Chess is absent from the launcher and deployment assets.
 - Desktop, tablet and phone layouts avoid horizontal overflow.
