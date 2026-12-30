@@ -21,21 +21,113 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout EVERDREAM
         uses: actions/checkout@v4
-      - name: Verify JavaScript syntax
+
+      - name: Verify launcher JavaScript
         run: |
           node --check app.js
           node --check games.js
-          node verify-games.js
+          test -f game.html
+
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='node_modules' ./ _site/
+
+      - name: Fetch pinned open-source game projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_repo() {
+            local repo="$1"
+            local sha="$2"
+            local dest="$3"
+            mkdir -p "$dest"
+            git -C "$dest" init -q
+            git -C "$dest" remote add origin "https://github.com/$repo.git"
+            git -C "$dest" fetch --depth 1 origin "$sha"
+            git -C "$dest" -c advice.detachedHead=false checkout --detach FETCH_HEAD
+            rm -rf "$dest/.git"
+          }
+          fetch_repo netmanfisher/chinese-ludo 0e5291fea3da2177744c9a07c6afdba1ef3a92bf _site/vendor/chinese-ludo
+          fetch_repo HossamBalaha/Pixel-Arcade 13aa3a0bcaadf2babe2d853faea4fd8829c68a38 _site/vendor/pixel-arcade
+          fetch_repo ZhuangHT-1201/starlit-haven db57b44c75ebc3e8bd7afe53fa308d46d785e60a _site/vendor/starlit-haven
+          fetch_repo ThePix/QuestJS 72fef6a7315b2d977d8b4f57c358a11ba85d765a _site/vendor/questjs
+          fetch_repo wolfderechter/DollMaker 4fd5adcf48640e238401bb2b4dd75c3702be644c _site/vendor/dollmaker
+          fetch_repo Nawab-AS/murder-mystery 322c5eac920df1642edfae8fb9fc9619161a2708 _site/vendor/murder-mystery
+          fetch_repo ChloeLiang/rhythm-game 4995fbf1573f0dbdfac00bfe99c18523b610f24d _site/vendor/rhythm-game
+          fetch_repo NullLabTests/basta-game f89f1128b4b16698625a842c9cec6f6e0b437b0a _site/vendor/basta-game
+
+      - name: Adapt upstream games for EVERDREAM
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          ludo = Path("_site/vendor/chinese-ludo/ludo.js")
+          text = ludo.read_text(encoding="utf-8")
+          text = text.replace("language: 'zh',  // 语言：zh=中文, en=英文", "language: localStorage.getItem('everdream-language') || 'zh',  // EVERDREAM shared language")
+          if "everdream-language" not in text:
+              raise SystemExit("Could not apply shared language bridge to Chinese Ludo")
+          text += "\nwindow.addEventListener('storage', function(event) { if (event.key === 'everdream-language' && (event.newValue === 'zh' || event.newValue === 'en')) { gameSettings.language = event.newValue; updateLanguage(); } });\n"
+          ludo.write_text(text, encoding="utf-8")
+
+          rhythm = Path("_site/vendor/rhythm-game")
+          script = rhythm / "scripts/script.js"
+          code = script.read_text(encoding="utf-8")
+          code = code.replace("document.querySelector('.song').play();", "// Original third-party soundtrack removed; play the timing chart without bundled music.")
+          script.write_text(code, encoding="utf-8")
+          (rhythm / "media/music.mp3").unlink(missing_ok=True)
+          chart = """var makeTrack = function(color, offsets) { return {color:color,next:0,notes:offsets.map(function(delay){return {duration:1.6,delay:delay};})}; };
+          var song = {duration:28,sheet:[
+            makeTrack('rgba(28,121,228,1)',[0.4,2.4,4.4,7.4,9.4,12.4,14.4,17.4,19.4,22.4,24.4]),
+            makeTrack('rgba(254,45,87,1)',[1.4,3.4,6.4,8.4,11.4,13.4,16.4,18.4,21.4,23.4,26.4]),
+            makeTrack('rgba(80,190,150,1)',[0.9,5.4,10.9,15.4,20.9,25.4]),
+            makeTrack('rgba(240,128,60,1)',[2.9,6.9,10.9,14.9,18.9,22.9]),
+            makeTrack('rgba(28,121,228,1)',[3.9,8.9,13.9,18.9,23.9]),
+            makeTrack('rgba(254,45,87,1)',[4.9,9.9,14.9,19.9,24.9]),
+            makeTrack('rgba(180,140,240,1)',[1.9,7.9,12.9,17.9,22.9,26.9])
+          ]};
+          """
+          (rhythm / "scripts/song.js").write_text(chart, encoding="utf-8")
+          page = rhythm / "index.html"
+          html = page.read_text(encoding="utf-8").replace('src="media/music.mp3"', 'src=""')
+          page.write_text(html, encoding="utf-8")
+          PY
+
+      - name: Verify imported games and licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f _site/vendor/chinese-ludo/game.html
+          test -f _site/vendor/chinese-ludo/img/xxx.jpg
+          test -f _site/vendor/pixel-arcade/index.html
+          test -f _site/vendor/starlit-haven/index.html
+          test -f _site/vendor/questjs/index.html
+          test -f _site/vendor/questjs/game-eg/settings.js
+          test -f _site/vendor/dollmaker/index.html
+          test -f _site/vendor/murder-mystery/index.html
+          test -f _site/vendor/rhythm-game/index.html
+          test -f _site/vendor/basta-game/index.html
+          for f in chinese-ludo pixel-arcade starlit-haven questjs dollmaker murder-mystery rhythm-game basta-game; do
+            test -s "_site/vendor/$f/LICENSE" || test -s "_site/vendor/$f/LICENSE.md" || test -s "_site/vendor/$f/LICENCE"
+          done
+          node --check _site/vendor/chinese-ludo/ludo.js
+          node --check _site/vendor/rhythm-game/scripts/song.js
+          node --check _site/vendor/rhythm-game/scripts/script.js
+          test ! -f _site/vendor/rhythm-game/media/music.mp3
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
