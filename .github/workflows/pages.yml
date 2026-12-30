@@ -105,10 +105,26 @@ jobs:
               '<label class="ai-opponent-option"><input id="aiOpponentToggle" type="checkbox" checked> <span id="aiOpponentLabel">加入电脑玩家</span></label>\n            <div class="player-options">'
           )
           page_html = page_html.replace(
+              '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">',
+              '<img src="img/xxx.jpg" alt="飞行棋棋盘" id="boardImage">\\n                <button id="centerDiceControl" class="center-dice-control" type="button" aria-label="Roll dice"><span id="centerDiceLabel">红方掷骰</span><strong id="centerDiceValue">🎲</strong><small id="centerDiceHint">点击骰子</small></button>'
+          )
+          page_html = page_html.replace(
               '</style>',
               '''
           .ai-opponent-option{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;padding:10px 14px;max-width:320px;background:#fff;border:2px solid #e5b5c4;border-radius:12px;color:#45313a;font-weight:600}
           .ai-opponent-option input{width:18px;height:18px;accent-color:#b98b57}
+          .center-dice-control{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(62px,13%,104px);aspect-ratio:1;border:3px solid #e8d49b;border-radius:20px;background:radial-gradient(circle at 30% 25%,#fffdf5,#e8dfc9 58%,#b8a77f);color:#26334b;box-shadow:0 8px 24px #09142c88,inset 0 2px 5px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:4px}
+          .center-dice-control strong{font-size:clamp(24px,5vw,42px);line-height:1.05;text-shadow:0 2px 2px #fff8}
+          .center-dice-control span{font-size:clamp(8px,1.1vw,11px);font-weight:800;white-space:nowrap}
+          .center-dice-control small{font-size:clamp(7px,.9vw,9px);white-space:nowrap}
+          .center-dice-control:disabled{cursor:default;opacity:.72}
+          .center-dice-control.can-roll{animation:dice-pulse 1.8s ease-in-out infinite;box-shadow:0 0 0 4px #f3d78a55,0 8px 24px #09142c88}
+          .center-dice-control.rolling strong{animation:dice-tumble .72s cubic-bezier(.2,.8,.2,1) both}
+          @keyframes dice-tumble{0%{transform:rotate(0) scale(1)}25%{transform:rotate(95deg) scale(1.16)}50%{transform:rotate(210deg) scale(.9)}75%{transform:rotate(310deg) scale(1.1)}100%{transform:rotate(720deg) scale(1)}}
+          @keyframes dice-pulse{0%,100%{box-shadow:0 0 0 3px #f3d78a33,0 8px 24px #09142c88}50%{box-shadow:0 0 0 7px #f3d78a66,0 8px 28px #09142caa}}
+          .player-dice-panel .player-dice,.player-dice-panel .roll-dice-btn{display:none!important}
+          .board-container{overflow:visible}
+
           @media(max-width:1100px){
             body{padding:14px}
             .game-layout{width:100%;max-width:760px;margin:0 auto;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -219,6 +235,93 @@ jobs:
               "enableCurrentPlayerDice();",
               "enableCurrentPlayerDice();\n    scheduleAIAction();"
           )
+          # Replace the repeated per-player roll buttons with one animated centre die.
+          roll_old = """function rollDice(color) {
+              if (gameState.diceRolled || gameState.gameOver) return;
+
+              // 验证是否是当前玩家的色子
+              const currentPlayerColor = getCurrentPlayerColor();
+              if (color !== currentPlayerColor) return;
+
+              const dice = document.getElementById(`dice-${color}`);
+              const rollBtn = document.getElementById(`rollBtn-${color}`);
+
+              dice.classList.add('rolling');
+              if (rollBtn) rollBtn.disabled = true;
+
+              setTimeout(() => {
+                  gameState.diceValue = Math.floor(Math.random() * 6) + 1;
+                  const diceNumbers = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+                  dice.textContent = diceNumbers[gameState.diceValue - 1];
+                  dice.classList.remove('rolling');
+                  gameState.diceRolled = true;
+
+                  updateMessage(`${COLORS[currentPlayerColor].emoji}掷出了 ${gameState.diceValue} 点！`);
+
+                  setTimeout(() => checkMovablePieces(), 300);
+              }, 500);
+          }"""
+          roll_new = """function updateCenterDice() {
+              const button = document.getElementById('centerDiceControl');
+              const value = document.getElementById('centerDiceValue');
+              const label = document.getElementById('centerDiceLabel');
+              const hint = document.getElementById('centerDiceHint');
+              if (!button || !value || !label || !hint) return;
+              const color = getCurrentPlayerColor();
+              const colorNames = gameSettings.language === 'en'
+                  ? {red:'RED',yellow:'YELLOW',blue:'BLUE',green:'GREEN'}
+                  : {red:'红方',yellow:'黄方',blue:'蓝方',green:'绿方'};
+              label.textContent = colorNames[color] + (gameSettings.language === 'en' ? ' TURN' : '掷骰');
+              const nums = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+              value.textContent = gameState.diceRolled && gameState.diceValue ? nums[gameState.diceValue-1] : '🎲';
+              hint.textContent = gameSettings.language === 'en'
+                  ? (gameState.diceRolled ? 'Choose a plane' : 'Tap to roll')
+                  : (gameState.diceRolled ? '选择飞机' : '点击骰子');
+              const canRoll = !gameState.diceRolled && !gameState.gameOver && gameState.activePlayers.length > 0;
+              button.disabled = !canRoll;
+              button.classList.toggle('can-roll', canRoll);
+              button.style.borderColor = COLORS[color].main;
+              button.style.boxShadow = canRoll ? '0 0 0 4px ' + COLORS[color].main + '44, 0 8px 24px #09142c88' : '0 8px 24px #09142c88';
+          }
+
+          function rollDice(color) {
+              if (gameState.diceRolled || gameState.gameOver || diceIsAnimating) return;
+              const currentPlayerColor = getCurrentPlayerColor();
+              if (color !== currentPlayerColor) return;
+              const button = document.getElementById('centerDiceControl');
+              const value = document.getElementById('centerDiceValue');
+              if (!button || !value) return;
+              diceIsAnimating = true;
+              button.disabled = true;
+              button.classList.remove('can-roll');
+              button.classList.add('rolling');
+              const nums = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+              let ticks = 0;
+              const spin = setInterval(() => {
+                  value.textContent = nums[Math.floor(Math.random()*6)];
+                  ticks++;
+                  if (ticks >= 12) {
+                      clearInterval(spin);
+                      gameState.diceValue = Math.floor(Math.random()*6)+1;
+                      value.textContent = nums[gameState.diceValue-1];
+                      gameState.diceRolled = true;
+                      diceIsAnimating = false;
+                      button.classList.remove('rolling');
+                      updateCenterDice();
+                      updateMessage(`${COLORS[currentPlayerColor].emoji}掷出了 ${gameState.diceValue} 点！`);
+                      setTimeout(() => checkMovablePieces(), 250);
+                  }
+              }, 65);
+          }"""
+          if roll_old not in text:
+              raise SystemExit("Could not locate original rollDice function for replacement")
+          text = text.replace(roll_old, roll_new)
+          text = text.replace("let selectedPlayerConfig = null;", "let selectedPlayerConfig = null;\\nlet diceIsAnimating = false;")
+          text = text.replace("    if (rollBtn) rollBtn.disabled = false;", "    if (rollBtn) rollBtn.disabled = false;\\n    updateCenterDice();")
+          text = text.replace("    updateCurrentPlayer();\\n    updatePiecesStatus();", "    updateCurrentPlayer();\\n    updatePiecesStatus();\\n    updateCenterDice();")
+          text = text.replace("    if (currentPanel) currentPanel.classList.add('active');", "    if (currentPanel) currentPanel.classList.add('active');\\n    updateCenterDice();")
+          text = text.replace("    updateMessage(initialMsg);", "    updateMessage(initialMsg);\\n    updateCenterDice();")
+          text = text.replace("window.addEventListener('message', function(event)", "document.addEventListener('DOMContentLoaded', function(){ const centre = document.getElementById('centerDiceControl'); if (centre) centre.addEventListener('click', function(){ rollDice(getCurrentPlayerColor()); }); });\\nwindow.addEventListener('message', function(event)")
           text = text.replace(
               "function initGame() {",
               """function scheduleAIAction() {
