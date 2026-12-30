@@ -15,8 +15,8 @@ EVERDREAM integrates the full **300-game Pixel Arcade catalogue** plus seven add
 | 星辰森林 · Starlight Forest | Adventure | 1 |
 | 星月衣坊 · Starmoon Atelier | Creative dress-up | 1 |
 | 迷雾档案馆 · Mist Archive | Mystery | 1 |
-| 王国棋院 · Kingdom Chess Hall | Strategy board games + Flight Chess | 58 |
-| 闪电竞技场 · Lightning Arena | Arcade & reflex | 63 |
+| 王国棋院 · Kingdom Chess Hall | Strategy board games | 57 |
+| 闪电竞技场 · Lightning Arena | Arcade & reflex + Hextris | 64 |
 | 星语图书馆 · Starlit Library | Word + quiz | 103 |
 | 音律殿堂 · Hall of Melody | Music & rhythm | 1 |
 | 欢乐嘉年华 · Wonder Carnival | Local party | 1 |
@@ -34,7 +34,7 @@ Seven additional games fill the other realm experiences: Chinese Ludo, floating-
 - Pixel Arcade upstream catalogue: 300 manifest entries and 300 corresponding game scripts, pinned to a fixed commit.
 - Each island has a dedicated catalogue page with search, difficulty and player-mode filters.
 - Each Pixel Arcade game opens through the original upstream deep-link router inside an isolated EVERDREAM player page.
-- Games marked with the upstream `ai` or `versus-ai` tags are identified in the catalogue. Flight Chess has an additional local heuristic AI opponent; Reversi keeps its upstream positional AI.
+- Games marked with the upstream `ai` or `versus-ai` tags are identified in the catalogue. Reversi keeps its upstream positional AI. Hextris is added to Lightning Arena.
 - The EVERDREAM game player includes a Chinese/English switch and a common UI translation layer. Long-form game-specific text may remain in its upstream language until individually localized.
 - Layouts adapt across desktop, tablet and phone widths.
 
@@ -50,7 +50,7 @@ The Pages workflow verifies:
 - all 300 corresponding `js/games/<id>.js` modules exist;
 - the ten-realm catalogue pages and game player are present;
 - upstream license files are retained;
-- Flight Chess AI, language and responsive-board patches pass JavaScript syntax checks.
+- Hextris source, GPL license and JavaScript syntax are checked.
 
 
 ## Unified Chinese / English language
