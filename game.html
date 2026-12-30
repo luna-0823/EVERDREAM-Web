@@ -3,31 +3,66 @@
 </style></head><body>
 <header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">✧</span><span>EVERDREAM</span></a><div class="toolbar"><button class="tool-button" id="languageToggle">EN</button></div></header>
 <main class="play-main"><div class="play-head"><div><a id="backLink" href="./index.html">← 返回十座岛屿</a><div class="play-meta"><span class="realm-tag" id="realmTag"></span><h1 id="gameTitle"></h1></div></div><button id="restartGame">重新开始</button></div><p class="play-description" id="gameDescription"></p><iframe class="vendor-frame" id="gameFrame" title="EVERDREAM game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe><p class="vendor-note" id="vendorNote"></p></main>
+<script src="./vendor/pixel-arcade/js/catalog.js"></script>
 <script>
 (function(){
 const key="everdream-language";let lang=localStorage.getItem(key)||"zh";
 const realms={wisdom:["智慧圣殿","Temple of Wisdom"],moonlight:["月光小镇","Moonlight Town"],forest:["星辰森林","Starlight Forest"],atelier:["星月衣坊","Starmoon Atelier"],archive:["迷雾档案馆","Mist Archive"],chess:["王国棋院","Kingdom Chess Hall"],arena:["闪电竞技场","Lightning Arena"],library:["星语图书馆","Starlit Library"],melody:["音律殿堂","Hall of Melody"],carnival:["欢乐嘉年华","Wonder Carnival"]};
 const games={
-"skybound-flight":["chess","天空竞速 · 飞行棋","Skybound Flight","完整中国飞行棋，2–4人同设备游玩，可开启电脑对手。","Classic Chinese aeroplane chess for 2–4 local players, with an optional AI opponent.","./vendor/chinese-ludo/game.html","Chinese Ludo · MIT"],
-"crystal-sudoku":["wisdom","水晶数独","Crystal Sudoku","多难度数独、提示、笔记与计时。","Sudoku with difficulty levels, notes, hints and timer.","./vendor/pixel-arcade/index.html?game=sudoku","Pixel Arcade · MIT"],
-"arcane-2048":["wisdom","魔法2048","Arcane 2048","合并相同数字，挑战更高分数。","Merge matching tiles and beat your high score.","./vendor/pixel-arcade/index.html?game=2048","Pixel Arcade · MIT"],
-"memory-match":["wisdom","记忆秘境","Memory Match","翻开卡片，寻找相同配对。","Flip cards and find matching pairs.","./vendor/pixel-arcade/index.html?game=memory","Pixel Arcade · MIT"],
-"dream-farm":["moonlight","梦幻农场","Dream Farm","经营浮空岛农场，种植作物、安排每日行动并扩建家园。","Restore a floating island farm, grow crops and manage each day.","./vendor/starlit-haven/index.html","Starlit Haven · MIT"],
+"skybound-flight":["chess","天空竞速 · 飞行棋","Skybound Flight","完整中国飞行棋，2–4人同设备游玩，可开启本地电脑对手。","Classic Chinese aeroplane chess for 2–4 local players, with an optional local AI opponent.","./vendor/chinese-ludo/game.html","Chinese Ludo · MIT"],
+"dream-farm":["moonlight","梦幻农场","Dream Farm","经营浮空岛农场，种植作物并扩建家园。","Grow crops and expand your floating island farm.","./vendor/starlit-haven/index.html","Starlit Haven · MIT"],
 "starlight-journey":["forest","星辰旅途","Starlight Journey","探索场景、收集物品并完成任务。","Explore rooms, collect items and complete quests.","./vendor/questjs/index.html?eg","QuestJS · MIT"],
-"starmoon-atelier":["atelier","星月衣坊","Starmoon Atelier","自由搭配服装、配饰，保存并导出造型。","Mix outfits and accessories, save and export your design.","./vendor/dollmaker/index.html","DollMaker · MIT"],
+"starmoon-atelier":["atelier","星月衣坊","Starmoon Atelier","自由搭配服装与配饰，保存并导出造型。","Mix outfits and accessories, save and export your design.","./vendor/dollmaker/index.html","DollMaker · MIT"],
 "midnight-case":["archive","午夜档案","Midnight Case","进入案件现场，搜集线索并审问嫌疑人。","Investigate the scene, gather clues and question suspects.","./vendor/murder-mystery/index.html","Murder Mystery · MIT"],
-"royal-reversi":["chess","王国棋院","Royal Reversi","黑白棋，支持电脑对手与不同棋盘。","Reversi with computer opponents and multiple boards.","./vendor/pixel-arcade/index.html?game=reversi","Pixel Arcade · MIT"],
-"quick-reflex":["arena","极速反应","Quick Reflex","等待提示出现，尽快点击并刷新个人纪录。","Wait for the signal, react quickly and beat your record.","./vendor/pixel-arcade/index.html?game=reactiontest","Pixel Arcade · MIT"],
-"word-oracle":["library","神谕猜词","Word Oracle","根据颜色提示，在有限次数内猜出隐藏单词。","Use color clues to guess the hidden word in limited tries.","./vendor/pixel-arcade/index.html?game=wordle","Pixel Arcade · MIT"],
-"rhythm-stars":["melody","星音节拍","Rhythm Stars","跟随原创节奏谱按键，不包含第三方商业音乐。","Play an original beat chart; no third-party commercial music is bundled.","./vendor/rhythm-game/index.html","Rhythm Game · MIT code; commercial audio excluded"],
-"wonder-party":["carnival","欢乐派对","Wonder Party","多人同设备轮流进行限时分类与词语挑战。","Pass the device and take turns in timed word-category rounds.","./vendor/basta-game/index.html","BASTA Web · MIT"]};
-const id=new URLSearchParams(location.search).get("id"),g=games[id],$=s=>document.querySelector(s);
-function translateFrame(){try{const w=$("#gameFrame").contentWindow;w.localStorage.setItem(key,lang);if(id==="skybound-flight"){if(w.gameSettings&&w.updateLanguage){w.gameSettings.language=lang;w.updateLanguage();const sel=w.document.getElementById("languageSelect");if(sel)sel.value=lang;}else{const u=new URL($("#gameFrame").src,location.href);if(u.searchParams.get("lang")!==lang){u.searchParams.set("lang",lang);$("#gameFrame").src=u.href;}else{w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");}}}else{w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");const doc=w.document;const zh={"Start":"开始","Play":"开始游戏","Restart":"重新开始","New Game":"新游戏","Pause":"暂停","Resume":"继续","Score":"得分","Best":"最高分","Moves":"步数","Time":"时间","Hint":"提示","Undo":"撤销","Settings":"设置","Difficulty":"难度","Easy":"简单","Medium":"中等","Hard":"困难","Back":"返回","Home":"主页","Save":"保存","Load":"读取","Game Over":"游戏结束","You Win!":"你赢了！","Try Again":"再试一次","Submit":"提交","Guess":"猜测","Next":"下一步","Close":"关闭","Help":"帮助"};const en={"开始":"Start","开始游戏":"Play","重新开始":"Restart","新游戏":"New Game","暂停":"Pause","继续":"Resume","得分":"Score","最高分":"Best","步数":"Moves","时间":"Time","提示":"Hint","撤销":"Undo","设置":"Settings","难度":"Difficulty","简单":"Easy","中等":"Medium","困难":"Hard","返回":"Back","主页":"Home","保存":"Save","读取":"Load","游戏结束":"Game Over","你赢了！":"You Win!","再试一次":"Try Again","提交":"Submit","猜测":"Guess","下一步":"Next","关闭":"Close","帮助":"Help"};const map=lang==="zh"?zh:en;const walk=n=>{if(n.nodeType===3){const v=n.nodeValue.trim();if(map[v])n.nodeValue=n.nodeValue.replace(v,map[v]);}else if(n.nodeType===1){if(n.placeholder&&map[n.placeholder])n.placeholder=map[n.placeholder];n.childNodes.forEach(walk);}};walk(doc.body);}}catch(e){}}
-function render(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";$("#languageToggle").textContent=lang==="zh"?"EN":"中文";$("#backLink").textContent=lang==="zh"?"← 返回十座岛屿":"← Back to the Ten Realms";$("#restartGame").textContent=lang==="zh"?"重新开始":"Restart";if(!g){$("#gameTitle").textContent=lang==="zh"?"未找到游戏":"Game not found";return;}$("#gameTitle").textContent=g[lang==="zh"?1:2];$("#gameDescription").textContent=g[lang==="zh"?3:4];$("#realmTag").textContent=realms[g[0]][lang==="zh"?0:1];$("#vendorNote").textContent=(lang==="zh"?"开源来源：":"Open-source source: ")+g[6];}
+"rhythm-stars":["melody","星音节拍","Rhythm Stars","跟随原创节奏谱按键，不包含第三方商业音乐。","Play an original beat chart without commercial soundtrack.","./vendor/rhythm-game/index.html","Rhythm Game · MIT code"],
+"wonder-party":["carnival","欢乐派对","Wonder Party","多人同设备轮流进行限时分类与词语挑战。","Pass the device and take turns in timed word-category rounds.","./vendor/basta-game/index.html","BASTA Web · MIT"]
+};
+const id=new URLSearchParams(location.search).get("id")||"";
+const pixelId=id.startsWith("pa-")?id.slice(3):null;
+const pixelMeta=pixelId?(window.__pendingCatalog||[]).find(g=>g.id===pixelId):null;
+const custom=games[id];
+const $=s=>document.querySelector(s);
+function categoryRealm(g){return ({logic:"wisdom",word:"library",quiz:"library",strategy:"chess",arcade:"arena"})[g.category]||"wisdom";}
+function currentTitle(){if(custom)return custom[lang==="zh"?1:2];if(pixelMeta){const zh={"2048":"魔法2048","sudoku":"水晶数独","memory":"记忆秘境","reversi":"王国棋院","reactiontest":"极速反应","wordle":"神谕猜词"};return lang==="zh"&&zh[pixelId]?zh[pixelId]:pixelMeta.name;}return lang==="zh"?"未找到游戏":"Game not found";}
+function currentDesc(){if(custom)return custom[lang==="zh"?3:4];if(pixelMeta)return pixelMeta.description||pixelMeta.name;return "";}
+function translateFrame(){
+ try{
+  const w=$("#gameFrame").contentWindow;
+  w.localStorage.setItem(key,lang);
+  if(id==="skybound-flight"){
+   if(w.gameSettings&&w.updateLanguage){w.gameSettings.language=lang;w.updateLanguage();const sel=w.document.getElementById("languageSelect");if(sel)sel.value=lang;}
+   else{w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");}
+  }else{
+   w.postMessage({type:"EVERDREAM_LANGUAGE",language:lang},"*");
+   const doc=w.document;
+   const zh={"Start":"开始","Play":"开始游戏","Restart":"重新开始","New Game":"新游戏","Pause":"暂停","Resume":"继续","Score":"得分","Best":"最高分","Moves":"步数","Time":"时间","Hint":"提示","Undo":"撤销","Settings":"设置","Difficulty":"难度","Easy":"简单","Medium":"中等","Hard":"困难","Back":"返回","Home":"主页","Save":"保存","Load":"读取","Game Over":"游戏结束","You Win!":"你赢了！","Try Again":"再试一次","Submit":"提交","Guess":"猜测","Next":"下一步","Close":"关闭","Help":"帮助","Single Player":"单人游戏","Two Players":"双人游戏","Player 1":"玩家一","Player 2":"玩家二","Select":"选择","Continue":"继续"};
+   const en={"开始":"Start","开始游戏":"Play","重新开始":"Restart","新游戏":"New Game","暂停":"Pause","继续":"Resume","得分":"Score","最高分":"Best","步数":"Moves","时间":"Time","提示":"Hint","撤销":"Undo","设置":"Settings","难度":"Difficulty","简单":"Easy","中等":"Medium","困难":"Hard","返回":"Back","主页":"Home","保存":"Save","读取":"Load","游戏结束":"Game Over","你赢了！":"You Win!","再试一次":"Try Again","提交":"Submit","猜测":"Guess","下一步":"Next","关闭":"Close","帮助":"Help","单人游戏":"Single Player","双人游戏":"Two Players","玩家一":"Player 1","玩家二":"Player 2","选择":"Select","继续":"Continue"};
+   const map=lang==="zh"?zh:en;
+   const walk=n=>{if(n.nodeType===3){const v=n.nodeValue.trim();if(map[v])n.nodeValue=n.nodeValue.replace(v,map[v]);}else if(n.nodeType===1){if(n.placeholder&&map[n.placeholder])n.placeholder=map[n.placeholder];if(n.title&&map[n.title])n.title=map[n.title];n.childNodes.forEach(walk);}};
+   walk(doc.body);
+  }
+ }catch(e){}
+}
+function render(){
+ document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+ $("#languageToggle").textContent=lang==="zh"?"EN":"中文";
+ $("#backLink").textContent=lang==="zh"?"← 返回十座岛屿":"← Back to the Ten Realms";
+ $("#restartGame").textContent=lang==="zh"?"重新开始":"Restart";
+ if(!custom&&!pixelMeta){$("#gameTitle").textContent=lang==="zh"?"未找到游戏":"Game not found";return;}
+ $("#gameTitle").textContent=currentTitle();
+ $("#gameDescription").textContent=currentDesc();
+ const realmId=custom?custom[0]:categoryRealm(pixelMeta);
+ $("#realmTag").textContent=realms[realmId][lang==="zh"?0:1];
+ $("#vendorNote").textContent=(lang==="zh"?"开源来源：":"Open-source source: ")+(custom?custom[6]:"Pixel Arcade · MIT");
+}
 $("#languageToggle").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem(key,lang);render();translateFrame();};
 $("#restartGame").onclick=()=>$("#gameFrame").contentWindow.location.reload();
-if(g){let src=g[5];if(id==="skybound-flight")src+="?lang="+lang;$("#gameFrame").src=src;}
-$("#gameFrame").addEventListener("load",()=>{translateFrame();if(id!=="skybound-flight"){try{const doc=$("#gameFrame").contentDocument;new MutationObserver(()=>translateFrame()).observe(doc.body,{childList:true,subtree:true,characterData:true});}catch(e){}}});
+if(custom){let src=custom[5];if(id==="skybound-flight")src+="?lang="+lang;$("#gameFrame").src=src;}
+else if(pixelMeta){$("#gameFrame").src="./vendor/pixel-arcade/index.html?game="+encodeURIComponent(pixelId);}
+$("#gameFrame").addEventListener("load",()=>{
+ translateFrame();
+ try{const doc=$("#gameFrame").contentDocument;new MutationObserver(()=>translateFrame()).observe(doc.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+});
 render();
 })();
 </script></body></html>
