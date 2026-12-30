@@ -252,6 +252,9 @@ jobs:
           games = json.loads(match.group(1))
           if len(games) != 300:
               raise SystemExit(f"Expected 300 Pixel Arcade games, found {len(games)}")
+          missing = [game["id"] for game in games if not Path("_site/vendor/pixel-arcade/js/games", game["id"] + ".js").is_file()]
+          if missing:
+              raise SystemExit("Missing game modules: " + ", ".join(missing))
           counts = {}
           for game in games:
               counts[game["category"]] = counts.get(game["category"], 0) + 1
