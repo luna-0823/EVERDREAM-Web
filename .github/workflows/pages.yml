@@ -149,8 +149,15 @@ jobs:
             .piece.animals{font-size:calc(24px * var(--board-scale,1))}
             .home-btn{top:4px;right:4px;padding:4px 8px;font-size:10px}
           }
-          /* Fit the entire Ludo playfield to the visible viewport. */
-          html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+          /* Explicitly preserve the player setup and board layers inside the iframe. */
+          html,body{width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
+          body{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
+          .player-select-overlay{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2000!important}
+          .player-select-modal{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2001!important;max-width:min(500px,calc(100vw - 20px))!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important;box-sizing:border-box!important}
+          .game-layout,.center-area,.board-container{visibility:visible}
+          .board-container{position:relative!important;flex:0 0 auto}
+          .center-dice-control{pointer-events:auto!important;touch-action:manipulation}
+          .center-dice-control:disabled{pointer-events:none!important}
           body{padding:6px;gap:3px}
           h1{font-size:clamp(15px,2.5vh,22px);line-height:1.1;margin:0 0 2px}
           .game-layout{flex:1;min-height:0;width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:3px;align-items:center;justify-items:stretch}
@@ -423,6 +430,10 @@ jobs:
           grep -q 'aiOpponentToggle' _site/vendor/chinese-ludo/game.html
           grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
           grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
+          grep -q 'playerSelectOverlay' _site/vendor/chinese-ludo/game.html
+          grep -q 'player-select-modal' _site/vendor/chinese-ludo/game.html
+          grep -q 'class="game-layout"' _site/vendor/chinese-ludo/game.html
+          grep -q 'id="boardImage"' _site/vendor/chinese-ludo/game.html
           grep -q "document.addEventListener('click'" _site/vendor/chinese-ludo/ludo.js
           grep -q 'dice-tumble' _site/vendor/chinese-ludo/game.html
           grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
