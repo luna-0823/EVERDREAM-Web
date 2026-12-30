@@ -421,6 +421,9 @@ jobs:
           grep -q 'function scheduleAIAction' _site/vendor/chinese-ludo/ludo.js
           grep -q 'function chooseAIPiece' _site/vendor/chinese-ludo/ludo.js
           grep -q 'aiOpponentToggle' _site/vendor/chinese-ludo/game.html
+          grep -q 'centerDiceControl' _site/vendor/chinese-ludo/game.html
+          grep -q 'function updateCenterDice' _site/vendor/chinese-ludo/ludo.js
+          grep -q 'dice-tumble' _site/vendor/chinese-ludo/game.html
           grep -q 'board-scale' _site/vendor/chinese-ludo/ludo.js
           node --check _site/vendor/rhythm-game/scripts/song.js
           node --check _site/vendor/rhythm-game/scripts/script.js
