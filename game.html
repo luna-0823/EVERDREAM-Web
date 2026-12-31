@@ -74,7 +74,7 @@ body.game-shell .play-main{flex:1 1 0;max-height:none;max-width:none;margin:0}
 body.game-shell .player-setup{flex:0 1 auto;max-height:none;min-height:0;width:min(680px,100%)}
 .player-setup:not([hidden])+.frame-slot{display:none}
 .frame-slot{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
-body.game-shell .vendor-frame{position:absolute;inset:0;width:100%;height:100%;transform-origin:top left}
+body.game-shell .vendor-frame{position:absolute;inset:0;width:100%;max-width:none;height:100%;transform-origin:top left}
 @media(max-height:480px){
  body.game-shell .topbar,body.game-shell .play-description,body.game-shell .realm-tag{display:none}
  body.game-shell .play-head>div{display:flex;align-items:center;gap:12px}
@@ -262,7 +262,7 @@ function installResponsiveGameFrame(){
   if(!width||!height)return;
   // Scale the browsing context, keeping canvas coordinates and overlays together.
   const minimum={
-   "dream-farm":[410,660],"starmoon-atelier":[400,500],
+   "dream-farm":[320,660],"starmoon-atelier":[400,500],
    "rhythm-stars":[520,320],"skybound-flight":[340,320]
   }[id]||[0,0];
   const scale=Math.min(1,width/minimum[0],height/minimum[1]);
@@ -286,6 +286,7 @@ function installResponsiveGameFrame(){
   observer?.disconnect();
   const doc=frame.contentDocument;
   if(!doc?.body)return;
+  if(id==="dream-farm")doc.documentElement.style.overflowX="clip";
   const stage=doc.getElementById("game-stage");
   if(stage){
    const style=doc.createElement("style");
