@@ -182,15 +182,57 @@ function guideCopy(){
  return lang==="zh"?zh:en;
 }
 function renderGuide(){
- const copy=guideCopy(),labels=lang==="zh"?{kicker:"HOW TO PLAY · 玩法指南",goal:"游戏目标",controls:"操作方式",steps:"玩法流程",tip:"小提示",close:"我知道了",lead:"开始游戏前，先了解目标和基本操作。你可以随时关闭这份说明。"}:{kicker:"HOW TO PLAY",goal:"Objective",controls:"Controls",steps:"How to play",tip:"Tips",close:"Got it",lead:"Learn the objective and basic controls before you begin. You can close this guide at any time."};
- $("#gameGuideKicker").textContent=labels.kicker;$("#gameGuideTitle").textContent=currentTitle();$("#gameGuideLead").textContent=labels.lead;
- $("#gameGuideGoalLabel").textContent=labels.goal;$("#gameGuideControlsLabel").textContent=labels.controls;$("#gameGuideStepsLabel").textContent=labels.steps;$("#gameGuideTipLabel").textContent=labels.tip;
+ const copy=guideCopy();
+ const labels=lang==="zh"?{kicker:"HOW TO PLAY · 玩法指南",goal:"游戏目标",controls:"操作方式",steps:"玩法流程",tip:"小提示",close:"我知道了",lead:"开始前先了解本款游戏的目标、操作和基本流程。"}:{kicker:"HOW TO PLAY",goal:"Objective",controls:"Controls",steps:"How to play",tip:"Tips",close:"Got it",lead:"Review this game's objective, controls and basic flow before playing."};
+ $("#gameGuideKicker").textContent=labels.kicker;
+ $("#gameGuideTitle").textContent=currentTitle();
+ $("#gameGuideLead").textContent=labels.lead;
+ $("#gameGuideGoalLabel").textContent=labels.goal;
+ $("#gameGuideControlsLabel").textContent=labels.controls;
+ $("#gameGuideStepsLabel").textContent=labels.steps;
+ $("#gameGuideTipLabel").textContent=labels.tip;
  let goalText=copy[0];
  if(pixelMeta&&pixelMeta.description){
-  if(lang==="en")goalText=pixelMeta.description;
-  else if(window.EVERDREAM_I18N){const requestedLanguage=lang;window.EVERDREAM_I18N.translate(pixelMeta.description).then(translated=>{if(translated&&lang===requestedLanguage&&!$("#gameGuideDialog").hidden)$("#gameGuideGoal").textContent=translated;});}
+  goalText=pixelMeta.description;
+  if(lang==="zh"){
+   goalText=copy[0];
+   if(window.EVERDREAM_I18N){
+    const requestedLanguage=lang;
+    window.EVERDREAM_I18N.translate(pixelMeta.description).then(translated=>{
+     if(translated&&lang===requestedLanguage&&!$("#gameGuideDialog").hidden)$("#gameGuideGoal").textContent=translated;
+    });
+   }
+  }
  }
- $("#gameGuideGoal").textContent=goalText;$("#gameGuideControls").innerHTML="<li>"+copy[1]+"</li>";$("#gameGuideSteps").innerHTML="<li>"+copy[2]+"</li>";$("#gameGuideTip").textContent=copy[3];$("#confirmGameGuide").textContent=labels.close;$("#closeGameGuide").setAttribute("aria-label",lang==="zh"?"关闭玩法说明":"Close game guide");
+ const tags=new Set(pixelMeta?.tags||[]);
+ const controlLines=[];
+ if(lang==="zh"){
+  if(tags.has("keyboard"))controlLines.push("电脑：使用键盘操作，具体按键以游戏画面中的提示为准。");
+  if(tags.has("mouse")||tags.has("click"))controlLines.push("电脑或手机：点击、选择或拖动游戏中的目标。");
+  if(tags.has("tap")||tags.has("touch"))controlLines.push("手机：按照屏幕提示点击或触摸操作。");
+  if(tags.has("swipe"))controlLines.push("手机：根据游戏需要在棋盘或画面上滑动。");
+  if(!controlLines.length)controlLines.push("电脑可尝试鼠标点击；手机可尝试点击或触摸游戏区域。若游戏显示操作提示，请以游戏内提示为准。");
+  if(pixelMeta?.players==="either")controlLines.push("支持单人或本地多人模式；具体模式以游戏开始界面为准。");
+  else if(pixelMeta?.players==="single")controlLines.push("目录标记为单人游戏。");
+ }else{
+  if(tags.has("keyboard"))controlLines.push("Desktop: use the keyboard; follow the key prompts shown in the game.");
+  if(tags.has("mouse")||tags.has("click"))controlLines.push("Desktop or mobile: click, select or drag targets in the game.");
+  if(tags.has("tap")||tags.has("touch"))controlLines.push("Mobile: tap or touch the controls shown on screen.");
+  if(tags.has("swipe"))controlLines.push("Mobile: swipe across the board or play area when required.");
+  if(!controlLines.length)controlLines.push("Try clicking with a mouse on desktop or tapping the game area on mobile. Follow any in-game control prompts.");
+  if(pixelMeta?.players==="either")controlLines.push("The catalogue marks this game for single-player or local multiplayer; check the start screen for available modes.");
+  else if(pixelMeta?.players==="single")controlLines.push("The catalogue lists this as a single-player game.");
+ }
+ if(custom){
+  controlLines.length=0;
+  controlLines.push(lang==="zh"?"请使用游戏画面提供的按钮、触控或键盘提示操作。":"Use the buttons, touch controls or keyboard prompts shown in the game.");
+ }
+ $("#gameGuideGoal").textContent=goalText;
+ $("#gameGuideControls").innerHTML=controlLines.map(x=>"<li>"+x+"</li>").join("");
+ $("#gameGuideSteps").innerHTML="<li>"+copy[2]+"</li>";
+ $("#gameGuideTip").textContent=copy[3];
+ $("#confirmGameGuide").textContent=labels.close;
+ $("#closeGameGuide").setAttribute("aria-label",lang==="zh"?"关闭玩法说明":"Close game guide");
 }
 function showGameGuide(){renderGuide();$("#gameGuideDialog").hidden=false;document.body.style.overflow="hidden";}
 function hideGameGuide(){$("#gameGuideDialog").hidden=true;document.body.style.overflow="";}
