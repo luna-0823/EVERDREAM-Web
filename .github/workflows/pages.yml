@@ -206,6 +206,8 @@ jobs:
           node --check _site/vendor/rhythm-game/scripts/song.js
           node --check _site/vendor/rhythm-game/scripts/script.js
           test ! -f _site/vendor/rhythm-game/media/music.mp3
+          echo "Checking bilingual game guide records"
+          (cd _site && node verify-guides.cjs)
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
