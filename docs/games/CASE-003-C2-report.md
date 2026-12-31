@@ -83,4 +83,6 @@ GitHub Actions 构建将继续执行 `node verify-guides.cjs`，检查静态记�
 - 玩法说明同步提交：`87c8d1a6617e8bbd2a949d7db5fbbbc4293ca701`
 - [查看公开仓库](https://github.com/luna-0823/EVERDREAM-Web)
 
-待本次 CI 完成后补录 Actions 运行结果。
+### CI 运行结果
+- 私人仓库 Actions：成功，Run https://github.com/luna-0823/EVERDREAM/actions/runs/52918069034
+- 公开仓库 Pages：构建与静态校验通过，Run https://github.com/luna-0823/EVERDREAM-Web/actions/runs/52918073584（部署步骤当时仍在进行中）。
