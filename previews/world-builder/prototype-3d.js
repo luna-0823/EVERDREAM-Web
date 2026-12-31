@@ -326,5 +326,5 @@ window.addEventListener('resize',resize);
 buildTerrain();
 resize();
 requestAnimationFrame(animate);
-loading.hidden=true;
+loading.remove();
 message.textContent='3D 原型已就绪。切换时代并尝试放置建筑。';
