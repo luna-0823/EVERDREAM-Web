@@ -150,7 +150,7 @@ function renderGuide(){
  $("#gameGuideTitle").textContent=copy.name;
  $("#gameGuideLead").textContent=[
  record.players==="?"?"":record.players+(zh?" 人":" player(s)"),
- record.device==="keyboard?"?(zh?"建议使用实体键盘":"Physical keyboard recommended"):"",
+ record.device==="keys+pad"?(zh?"键盘或触屏按键":"Keyboard or touch pad"):record.device==="keyboard?"?(zh?"建议使用实体键盘":"Physical keyboard recommended"):"",
  pending?(zh?"部分规则待核实":"Some rules await review"):""
  ].filter(Boolean).join(" · ");
  ["Goal","Controls","Steps","End","Tip"].forEach((key,i)=>{
@@ -262,8 +262,8 @@ function installResponsiveGameFrame(){
   if(!width||!height)return;
   // Scale the browsing context, keeping canvas coordinates and overlays together.
   const minimum={
-   "dream-farm":[320,660],"starmoon-atelier":[400,500],
-   "rhythm-stars":[360,320],"skybound-flight":[340,320]
+   "dream-farm":[410,660],"starmoon-atelier":[400,500],
+   "rhythm-stars":[520,320],"skybound-flight":[340,320]
   }[id]||[0,0];
   const scale=Math.min(1,width/minimum[0],height/minimum[1]);
   frame.style.width=Math.floor(width/scale)+"px";
@@ -302,11 +302,11 @@ function installResponsiveGameFrame(){
     }
    `;
    doc.head.appendChild(style);
-   if(pixelId==="tetris"&&!doc.getElementById("touch-pad")){
+   if(["tetris","frogger"].includes(pixelId)&&!doc.getElementById("touch-pad")){
     const pad=doc.createElement("div");
     pad.id="touch-pad";
     pad.style.cssText="display:flex;justify-content:center;gap:8px;padding:4px;flex:none";
-    for(const [label,key] of [["←","ArrowLeft"],["↓","ArrowDown"],["↻"," "],["→","ArrowRight"]]){
+    for(const [label,key] of [["←","ArrowLeft"],["↓","ArrowDown"],pixelId==="frogger"?["↑","ArrowUp"]:["↻"," "],["→","ArrowRight"]]){
      const button=doc.createElement("button");
      button.className="btn";button.textContent=label;
      button.style.cssText="min-width:46px;min-height:44px;touch-action:manipulation";

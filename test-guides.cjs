@@ -23,7 +23,7 @@ const {chromium}=require("playwright-core"),fs=require("fs"),path=require("path"
  }
  assert.equal(new Set(ids).size,308);assert.equal(ids.length,308);
  console.log("10 islands / 308 unique links");
- for(const id of ["pa-2048","pa-connect4","pa-tetris","pa-animalquiz",...(online?["dream-farm","starlight-journey","starmoon-atelier","midnight-case","rhythm-stars","wonder-party","skybound-flight","hextris"]:[])]){
+ for(const id of ["pa-2048","pa-connect4","pa-tetris","pa-frogger","pa-animalquiz",...(online?["dream-farm","starlight-journey","starmoon-atelier","midnight-case","rhythm-stars","wonder-party","skybound-flight","hextris"]:[])]){
  try{
  await p.goto(base+"game.html?id="+id,{waitUntil:"domcontentloaded"});
  const dialog=p.locator("#gameGuideDialog");
@@ -37,7 +37,12 @@ const {chromium}=require("playwright-core"),fs=require("fs"),path=require("path"
  if(id.startsWith("pa-")){
  await frame.locator("#game-stage>*").first().waitFor({state:"attached"});
  assert(!/could not load/i.test(await frame.locator("#game-stage").innerText()));
- if(id==="pa-tetris"){await frame.locator("#touch-pad button").nth(2).tap()}
+ const status=frame.locator("#case-status");
+ await frame.locator("body").evaluate(body=>{const node=body.ownerDocument.createElement("span");node.id="case-status";node.textContent="Score: 7";body.append(node)});
+ await frame.getByText("得分: 7",{exact:true}).first().waitFor({state:"attached"});
+ await status.evaluate(n=>n.firstChild.data="Score: 8");
+ await frame.getByText("得分: 8",{exact:true}).first().waitFor({state:"attached"});
+ if(id==="pa-tetris"||id==="pa-frogger"){await frame.locator("#touch-pad button").nth(2).tap()}
  }else{
  await frame.locator("body > :not(script,style,link)").first().waitFor({state:"attached"});
  console.log(id,(await frame.locator("body").innerText()).slice(0,50));
