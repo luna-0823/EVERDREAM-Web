@@ -74,10 +74,12 @@
 
 ### 私人仓库 EVERDREAM
 - 玩法说明提交：`93df4b88dbf65a996ed2ce3e2cf6d8aa164bcb2a`
+- Actions：成功，Run https://github.com/luna-0823/EVERDREAM/actions/runs/52918874970
 - [查看私人仓库](https://github.com/luna-0823/EVERDREAM)
 
 ### 公开仓库 EVERDREAM-Web
 - 玩法说明同步提交：`f8df83e7ab9bae42d313d47d53bfc161e45206fc`
+- Pages部署：成功，Run https://github.com/luna-0823/EVERDREAM-Web/actions/runs/52918911797
+- 构建日志：`Static records: 308 Incomplete: 129`
+- 已上传GitHub Pages构建产物并创建对应提交的部署。
 - [查看公开仓库](https://github.com/luna-0823/EVERDREAM-Web)
-
-待本次 GitHub Actions 完成后补录验证和部署结果。
