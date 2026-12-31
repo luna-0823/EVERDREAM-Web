@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>WORLD BUILDER · 3D 技术验证</title>
+  <link rel="stylesheet" href="./prototype-3d.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back" href="./index.html">← WORLD BUILDER</a>
+      <div class="brand"><span class="brand-mark">E</span><span>EVERDREAM <small>WORLD BUILDER / WB-000</small></span></div>
+      <div class="top-status"><i></i><span id="renderer-status">正在检测 WebGL2</span></div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">TECHNICAL PROTOTYPE · 01</p>
+        <h1>让世界，开始生长。</h1>
+        <p class="sub">古今双时代 · 等距 3D 场景 · 浏览器实时交互</p>
+      </div>
+      <div class="era-switch" role="group" aria-label="时代选择">
+        <button class="era active" data-era="ancient">古代 · 江南</button>
+        <button class="era" data-era="modern">现代 · 都市</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="tool-panel">
+        <div class="panel-heading"><span>建设工具</span><small>BUILD</small></div>
+        <p class="tool-hint">选择工具，再点击地图空地。</p>
+        <div id="tools" class="tools">
+          <button class="tool active" data-tool="house"><span>⌂</span><b>住宅</b></button>
+          <button class="tool" data-tool="shop"><span>▤</span><b>商铺</b></button>
+          <button class="tool" data-tool="landmark"><span>⌑</span><b>地标</b></button>
+          <button class="tool" data-tool="tree"><span>♣</span><b>树木</b></button>
+          <button class="tool" data-tool="road"><span>┼</span><b>道路</b></button>
+          <button class="tool" data-tool="bulldoze"><span>×</span><b>拆除</b></button>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>场景信息</span><small>SCENE</small></div>
+        <div class="stat"><span>地图规格</span><b>24 × 24</b></div>
+        <div class="stat"><span>当前建筑</span><b id="building-count">0</b></div>
+        <div class="stat"><span>当前工具</span><b id="selected-tool">住宅</b></div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>操作说明</span><small>CONTROLS</small></div>
+        <ul class="controls">
+          <li>点击空地：放置建筑</li>
+          <li>右键拖动：旋转视角</li>
+          <li>滚轮：缩放场景</li>
+          <li>Q / E：旋转建筑</li>
+          <li>Esc：退出放置预览</li>
+        </ul>
+        <button id="reset" class="reset">重置当前场景</button>
+      </aside>
+
+      <div class="viewport-wrap">
+        <div id="viewport" class="viewport">
+          <div class="viewport-label"><span id="scene-name">江南水乡 · 原型场景</span><span>WEBGL2 / REAL-TIME</span></div>
+          <div id="loading" class="loading">正在初始化 3D 场景…</div>
+          <div id="error" class="error" hidden></div>
+          <div class="viewport-help">右键拖动旋转 · 滚轮缩放</div>
+        </div>
+        <footer class="viewport-footer">
+          <span><i class="dot green"></i> 实时 3D 场景</span>
+          <span id="fps">FPS --</span>
+          <span id="camera-readout">ORTHOGRAPHIC CAMERA</span>
+          <span id="message" aria-live="polite">请选择建筑工具并点击空地</span>
+        </footer>
+      </div>
+
+      <aside class="detail-panel">
+        <div class="panel-heading"><span>建筑详情</span><small>INSPECTOR</small></div>
+        <div id="empty-detail" class="empty-detail">
+          <div class="empty-icon">◇</div>
+          <b>尚未选择建筑</b>
+          <p>点击地图中的建筑，查看它的场景信息。</p>
+        </div>
+        <div id="building-detail" hidden>
+          <div id="detail-preview" class="detail-preview"></div>
+          <p class="eyebrow">SELECTED OBJECT</p>
+          <h2 id="detail-name">住宅</h2>
+          <div class="stat"><span>建筑类型</span><b id="detail-type">住宅</b></div>
+          <div class="stat"><span>地图坐标</span><b id="detail-position">—</b></div>
+          <div class="stat"><span>朝向</span><b id="detail-direction">0°</b></div>
+          <button id="rotate-building" class="action">旋转建筑 90°</button>
+          <button id="remove-building" class="danger">拆除建筑</button>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>验证目标</span><small>WB-000</small></div>
+        <ul class="check-list">
+          <li>真实 3D 几何模型</li>
+          <li>等距正交摄像机</li>
+          <li>地形、道路与水面</li>
+          <li>建筑选择与放置</li>
+          <li>古代 / 现代场景切换</li>
+        </ul>
+      </aside>
+    </section>
+    <footer class="page-footer">EVERDREAM WORLD BUILDER · VISUAL & INTERACTION PROOF OF CONCEPT</footer>
+  </main>
+  <script type="module" src="./prototype-3d.js"></script>
+</body>
+</html>
