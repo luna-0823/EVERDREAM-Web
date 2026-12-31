@@ -275,7 +275,12 @@ function resize(){
   renderer.setSize(w,h,false);
   updateCamera();
 }
-function showError(text){errorBox.hidden=false;errorBox.textContent=text;loading.hidden=true;}
+function showError(text){errorBox.hidden=false;errorBox.textContent=text;loading.remove();
+renderer.domElement.style.position='absolute';
+renderer.domElement.style.inset='0';
+renderer.domElement.style.width='100%';
+renderer.domElement.style.height='100%';
+renderer.domElement.style.zIndex='0';}
 function animate(now){
   requestAnimationFrame(animate);
   renderer.render(scene,camera);
