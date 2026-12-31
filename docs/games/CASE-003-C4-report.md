@@ -96,4 +96,8 @@
 - 玩法说明同步提交：`cefe15a71607e1805c190c64bda23ccc433fb6d2`
 - [查看公开仓库](https://github.com/luna-0823/EVERDREAM-Web)
 
-待 GitHub Actions 完成后补录构建与部署结果。
+### Actions与部署结果
+- 私人仓库 Actions：成功，Run https://github.com/luna-0823/EVERDREAM/actions/runs/52920694846
+- 公开仓库 GitHub Pages：成功，Run https://github.com/luna-0823/EVERDREAM-Web/actions/runs/52920701090
+- 公开构建已完成导入游戏、许可证检查、Pages产物上传及部署步骤。
+- 构建期间确认静态说明数据：308条记录，104条缺少至少一个说明字段。
