@@ -1,2 +1,118 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>EVERDREAM WORLD BUILDER · WB-000 Preview</title><style>body{margin:0;background:#111a17;color:#edf1e8;font:15px system-ui,"Microsoft YaHei",sans-serif;display:grid;min-height:100vh;place-items:center}.card{max-width:650px;margin:24px;padding:32px;border:1px solid #405347;border-radius:16px;background:#1a2621}h1{font-family:Georgia,serif;font-weight:500}p{color:#aab8aa;line-height:1.8}a{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:8px;background:#526d52;color:white;text-decoration:none}.note{font-size:12px}</style></head><body><main class="card"><p>EVERDREAM / WORLD BUILDER</p><h1>WB-000 · 3D 技术预览</h1><p>这是独立预览分支，不属于正式网站，不会修改 EVERDREAM 正式首页或部署版本。点击进入后可以切换古代与现代场景、旋转缩放地图、放置和选择建筑。</p><a href="./prototype-3d.html">打开 3D 场景预览</a><p class="note">原型阶段：程序化几何模型；尚未代表最终美术品质。此预览通过外部静态预览服务提供，Three.js 从 jsDelivr 加载。</p></main></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>WORLD BUILDER · 江南与都市 · WB-000-B</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./prototype-3d.css?v=f6bf289174f69115" integrity="sha256-9r8okXT2kRVr7KnjINbD8no41b+C8bnee8QCSBqj9W4=" crossorigin="anonymous">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <span class="back" id="build">正在核验资源</span>
+      <div class="brand"><span class="brand-mark">E</span><span>EVERDREAM <small>WORLD BUILDER / WB-000</small></span></div>
+      <div class="top-status"><i></i><span id="renderer-status">正在检测 WebGL2</span></div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">CITY STUDIES　 /　 01 — 02</p>
+        <h1>一河两岸，古今双城</h1>
+        <p class="sub">沿河而居，沿街而市。用取景点近看建筑，点击全景返回。</p>
+      </div>
+      <div class="era-switch" role="group" aria-label="时代选择">
+        <button class="era active" data-era="ancient">古代 · 江南</button>
+        <button class="era" data-era="modern">现代 · 都市</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="tool-panel">
+        <div class="panel-heading"><span>建设工具</span><small>BUILD</small></div>
+        <p class="tool-hint">选择工具，再点击地图空地。</p>
+        <div id="tools" class="tools">
+          <button class="tool active" data-tool="house"><span>⌂</span><b>住宅</b></button>
+          <button class="tool" data-tool="shop"><span>▤</span><b>商铺</b></button>
+          <button class="tool" data-tool="tower"><span>▥</span><b>茶楼</b></button>
+          <button class="tool" data-tool="park"><span>♧</span><b>园林</b></button>
+          <button class="tool" data-tool="landmark"><span>⌑</span><b>地标</b></button>
+          <button class="tool" data-tool="tree"><span>♣</span><b>树木</b></button>
+          <button class="tool" data-tool="road"><span>┼</span><b>道路</b></button>
+          <button class="tool" data-tool="bulldoze"><span>×</span><b>拆除</b></button>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>场景信息</span><small>SCENE</small></div>
+        <div class="stat"><span>地图规格</span><b>24 × 24</b></div>
+        <div class="stat"><span>当前建筑</span><b id="building-count">0</b></div>
+        <div class="stat"><span>当前工具</span><b id="selected-tool">住宅</b></div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>操作说明</span><small>CONTROLS</small></div>
+        <ul class="controls">
+          <li>点击空地：放置建筑</li>
+          <li>左键或单指拖动：旋转视角</li>
+          <li>滚轮：缩放场景</li>
+          <li>Q / E：旋转建筑</li>
+          <li>Esc：取消选择</li>
+        </ul>
+        <button id="reset" class="reset">重置当前场景</button>
+      </aside>
+
+      <div class="viewport-wrap">
+        <div id="viewport" class="viewport">
+          <div class="viewport-label"><span id="scene-name">江南水乡</span><span>24 × 24　/　D I O R A M A</span></div>
+          <div id="loading" class="loading">正在初始化 3D 场景…</div>
+          <div id="error" class="error" hidden></div>
+          <div class="viewport-help">拖动旋转 · 滚轮缩放</div><div class="views"><button id="zoom-in">＋</button><button id="zoom-out">−</button><button id="overview">全景</button></div>
+        </div>
+        <footer class="viewport-footer">
+          <span><i class="dot green"></i> 实时 3D 场景</span>
+          <span id="fps">FPS --</span>
+          <span id="camera-readout">ORTHOGRAPHIC CAMERA</span>
+          <span id="message" aria-live="polite">请选择建筑工具并点击空地</span>
+        </footer>
+      </div>
+
+      <aside class="detail-panel">
+        <div class="panel-heading"><span>建筑详情</span><small>INSPECTOR</small></div>
+        <div id="empty-detail" class="empty-detail">
+          <div class="empty-icon">◇</div>
+          <b>尚未选择建筑</b>
+          <p>点击地图中的建筑，查看它的场景信息。</p>
+        </div>
+        <div id="building-detail" hidden>
+          <button id="focus" class="action">近看选中对象</button>
+          <p class="eyebrow">SELECTED OBJECT</p>
+          <h2 id="detail-name">住宅</h2>
+          <div class="stat"><span>建筑类型</span><b id="detail-type">住宅</b></div>
+          <div class="stat"><span>地图坐标</span><b id="detail-position">—</b></div>
+          <div class="stat"><span>朝向</span><b id="detail-direction">0°</b></div>
+          <button id="rotate-building" class="action">旋转对象 90°</button>
+          <button id="remove-building" class="danger">拆除对象</button>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-heading"><span>取景点</span><small>VIEWS</small></div>
+        <div id="views"></div>
+      </aside>
+    </section>
+    <footer class="page-footer">EVERDREAM WORLD BUILDER · VISUAL & INTERACTION PROOF OF CONCEPT</footer>
+  </main>
+  <script>
+  (() => {
+    const fail=()=>{document.getElementById('loading').textContent='资源加载失败，请检查网络并重新打开最新预览。'};
+    const entry=document.createElement('script');
+    entry.type='module';
+    entry.crossOrigin='anonymous';
+    entry.integrity='sha256-IzgLsVYPzgVZ9YaAlPM770g6IsKWrEgpe843gS35OXs=';
+    entry.src=new URL('./prototype-3d.js?v=23380bb1560fce05',document.baseURI);
+    entry.onerror=fail;
+    const load=()=>document.body.append(entry);
+    const css=document.querySelector('link[rel="stylesheet"]');
+    if(css.sheet)load();else{css.onload=load;css.onerror=fail}
+    setTimeout(()=>{if(!document.body.dataset.rendered)fail()},45000);
+  })();
+  </script>
+</body>
+</html>
