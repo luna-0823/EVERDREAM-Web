@@ -111,46 +111,77 @@ function makeRoof(parent, x, y, z, width, depth, height, color) {
 function makeAncientHouse(parent, kind = 'house') {
   const group = new THREE.Group();
   parent.add(group);
-  const w = kind === 'shop' ? 0.92 : 0.78;
-  const d = kind === 'landmark' ? 0.98 : 0.78;
-  const h = kind === 'landmark' ? 1.25 : 0.76;
-  box(group,0,0.12,0,w+0.12,0.22,d+0.12,'#8d8270');
-  box(group,0,0.22,0,w,0.16,d,'#9b8a70');
-  box(group,0,0.22+h/2,0,w,h,d,palettes.ancient.wall);
-  box(group,0.22,0.45,0.397,0.14,0.42,0.025,'#684d38');
-  box(group,-0.16,0.52,0.402,0.15,0.20,0.025,'#789b9b');
-  box(group,0.16,0.52,0.402,0.15,0.20,0.025,'#789b9b');
-  makeRoof(group,0,0.22+h+0.02,0,w+0.32,d+0.32,kind==='landmark'?0.72:0.48,kind==='shop'?'#a45f43':palettes.ancient.roof);
-  box(group,0,0.22+h+0.12,-d/2-0.12,w+0.36,0.07,0.12,'#704536');
+  const w = kind === 'shop' ? 1.02 : kind === 'landmark' ? 1.12 : 0.86;
+  const d = kind === 'landmark' ? 1.08 : 0.84;
+  const h = kind === 'landmark' ? 1.18 : 0.78;
+  const stone = '#9d927d';
+  const plaster = kind === 'shop' ? '#eadfc5' : '#f1e8d4';
+  box(group,0,0.10,0,w+0.20,0.18,d+0.20,stone);
+  box(group,0,0.22,0,w+0.04,0.12,d+0.04,'#c8b99b');
+  box(group,0,0.22+h/2,0,w,h,d,plaster);
+  // Timber framing and deep-set doors/windows give the facade a Jiangnan character.
+  box(group,0,0.55,d/2+0.018,w+0.045,0.055,0.045,'#76513b');
+  box(group,-w*0.34,0.56,d/2+0.025,0.045,0.62,0.055,'#80583e');
+  box(group,w*0.34,0.56,d/2+0.025,0.045,0.62,0.055,'#80583e');
+  box(group,0,0.47,d/2+0.035,0.22,0.48,0.055,'#624631');
+  box(group,0,0.47,d/2+0.07,0.14,0.36,0.025,'#b18b61');
+  for(const x of [-0.23,0.23]){
+    box(group,x,0.62,d/2+0.045,0.16,0.20,0.035,'#9bb8b0');
+    box(group,x,0.62,d/2+0.067,0.025,0.22,0.025,'#77543c');
+  }
+  // Layered pitched roof with raised ridge and projecting eaves.
+  makeRoof(group,0,0.22+h+0.04,0,w+0.42,d+0.42,kind==='landmark'?0.78:0.54,kind==='shop'?'#a85f48':'#394b43');
+  box(group,0,0.22+h+0.07,-d/2-0.20,w+0.48,0.075,0.13,'#51483b');
+  box(group,0,0.22+h+0.07,d/2+0.20,w+0.48,0.075,0.13,'#51483b');
+  box(group,0,0.22+h+0.16,0,0.10,0.12,d+0.48,'#80624b');
   if(kind==='shop'){
-    box(group,0,0.54,0.48,0.48,0.06,0.14,'#b58b55');
-    box(group,0,0.78,0.48,0.55,0.07,0.08,'#a65e45');
+    box(group,0,0.88,d/2+0.16,0.72,0.07,0.30,'#a45b43');
+    box(group,0,0.73,d/2+0.17,0.62,0.06,0.22,'#d6b47a');
+    box(group,-0.37,0.72,d/2+0.17,0.045,0.28,0.045,'#77513b');
+    box(group,0.37,0.72,d/2+0.17,0.045,0.28,0.045,'#77513b');
   }
   if(kind==='landmark'){
-    box(group,0,0.22+h+0.75,0,0.12,0.8,0.12,'#76533d');
-    const tip=mesh(new THREE.ConeGeometry(0.14,0.3,4),mat('#a45f43'),group,0,0.22+h+1.28,0);
+    box(group,0,0.22+h+0.78,0,0.13,0.82,0.13,'#77513b');
+    const tip=mesh(new THREE.ConeGeometry(0.17,0.34,4),mat('#a85f48'),group,0,0.22+h+1.34,0);
     tip.rotation.y=Math.PI/4;
+    for(const x of [-0.48,0.48])box(group,x,0.22+h+0.16,0,0.09,0.52,0.09,'#76513b');
   }
   return group;
 }
 function makeModernBuilding(parent, kind='house'){
   const group=new THREE.Group();parent.add(group);
-  const w=kind==='landmark'?1.0:0.78,d=kind==='landmark'?1.0:0.78;
-  const floors=kind==='landmark'?7:kind==='shop'?2:3;
-  const height=floors*0.28;
-  box(group,0,0.12,0,w+0.12,0.22,d+0.12,'#818d8c');
-  box(group,0,0.22+height/2,0,w,height,d,kind==='shop'?'#c8d0c7':'#cbd6d6');
+  const w=kind==='landmark'?1.12:kind==='shop'?1.0:0.86,d=kind==='landmark'?1.08:0.84;
+  const floors=kind==='landmark'?9:kind==='shop'?2:4;
+  const floorH=0.30,height=floors*floorH;
+  box(group,0,0.10,0,w+0.18,0.18,d+0.18,'#899697');
+  box(group,0,0.22+height/2,0,w,height,d,kind==='shop'?'#c7d0c8':'#cbd5d4');
   for(let f=0;f<floors;f++){
-    const y=0.34+f*0.28;
-    box(group,0,y,0.401,w*0.82,0.14,0.018,kind==='shop'?'#8eb5ba':'#6c9baa',{roughness:0.35,metalness:0.12});
-    box(group,-0.405,y,0,w*0.018,0.14,d*0.82,'#83aab4',{roughness:0.35});
-    box(group,0.405,y,0,w*0.018,0.14,d*0.82,'#83aab4',{roughness:0.35});
+    const y=0.34+f*floorH;
+    for(const x of [-0.27,0,0.27]){
+      box(group,x,y,d/2+0.018,0.19,0.17,0.035,kind==='shop'?'#88b4b8':'#6f9ca9',{roughness:0.3,metalness:0.12});
+      box(group,x,y, -d/2-0.018,0.19,0.17,0.035,'#739eaa',{roughness:0.3,metalness:0.12});
+    }
+    for(const z of [-0.25,0,0.25]){
+      box(group,w/2+0.018,y,z,0.035,0.17,0.18,'#80aab3',{roughness:0.3});
+      box(group,-w/2-0.018,y,z,0.035,0.17,0.18,'#80aab3',{roughness:0.3});
+    }
   }
-  box(group,0,0.24+height,0,w+0.08,0.10,d+0.08,kind==='landmark'?'#526b77':'#73858b');
-  if(kind==='shop')box(group,0,0.55,0.405,0.58,0.34,0.035,'#789e9d',{roughness:0.3});
+  box(group,0,0.24+height,0,w+0.12,0.12,d+0.12,kind==='landmark'?'#526b77':'#73858b');
+  if(kind==='shop'){
+    box(group,0,0.58,d/2+0.04,0.70,0.32,0.05,'#6f9da5',{roughness:0.3});
+    box(group,0,0.82,d/2+0.05,0.88,0.07,0.12,'#d6d8c8');
+    box(group,0,0.38,d/2+0.05,0.82,0.06,0.10,'#7c8d85');
+  }
   if(kind==='landmark'){
-    box(group,0,0.24+height+0.24,0,0.22,0.48,0.22,'#aabbb9');
+    box(group,0,0.24+height+0.24,0,0.25,0.48,0.25,'#aabbb9');
+    box(group,0,0.24+height+0.50,0,0.34,0.06,0.34,'#627b83');
   }
+  return group;
+}
+function makeRoad(parent){
+  const group=new THREE.Group();parent.add(group);
+  box(group,0,0.035,0,0.98,0.07,0.98,era==='ancient'?'#b8a68a':'#59666d');
+  if(era==='modern')box(group,0,0.073,0,0.035,0.008,0.76,'#e5d8a4');
   return group;
 }
 function makeTree(parent,x,z,scale=1){
@@ -163,7 +194,10 @@ function makeTree(parent,x,z,scale=1){
   return g;
 }
 function makeBuilding(kind){
-  const group=era==='ancient'?makeAncientHouse(world,kind):makeModernBuilding(world,kind);
+  let group;
+  if(kind==='tree')group=makeTree(world,0,0,1);
+  else if(kind==='road')group=makeRoad(world);
+  else group=era==='ancient'?makeAncientHouse(world,kind):makeModernBuilding(world,kind);
   group.userData={kind,era,rotation:0};
   return group;
 }
@@ -185,12 +219,23 @@ function buildTerrain(){
   }
   // River banks and a small stone crossing.
   if(era==='ancient'){
-    for(let z=8;z<12;z++)box(world,0,0.03,-z+(SIZE-1)/2,1.8,0.10,0.72,'#b9a98a');
+    // Stone canal banks and a small arched-looking timber/stone crossing.
+    for(let z=8;z<12;z++){
+      box(world,-4,0.035,-z+(SIZE-1)/2,1.95,0.11,0.18,'#c8b99d');
+      box(world,-4,0.16,-z+(SIZE-1)/2,1.18,0.10,0.22,'#b5a58a');
+    }
+    for(let x=-1;x<=1;x++)box(world,-4+x*0.34,0.23,0,0.32,0.18,1.35,'#b9a98a');
+    box(world,-4,0.34,0,1.35,0.10,1.52,'#d0c2a5');
+    for(const x of [-0.62,0.62])box(world,-4+x,0.53,0,0.07,0.34,1.45,'#a99a80');
   }else{
-    for(let z=8;z<12;z++)box(world,0,0.03,-z+(SIZE-1)/2,1.8,0.10,0.72,'#788184');
+    for(let z=8;z<12;z++){
+      box(world,-4,0.035,-z+(SIZE-1)/2,1.95,0.11,0.18,'#7f8c8d');
+    }
+    for(let x=-1;x<=1;x++)box(world,-4+x*0.34,0.19,0,0.32,0.12,1.35,'#69777c');
+    box(world,-4,0.28,0,1.35,0.08,1.52,'#8c999b');
   }
   // Initial showcase buildings.
-  const samples=era==='ancient'?[['house',4,5],['shop',10,6],['landmark',15,12],['house',18,17]]:[['house',4,5],['shop',10,6],['landmark',15,12],['house',18,17]];
+  const samples=era==='ancient'?[['house',4,5],['shop',10,6],['landmark',15,12],['house',18,17],['shop',3,15]]:[['house',4,5],['shop',10,6],['landmark',15,12],['house',18,17],['landmark',20,5]];
   for(const [kind,x,z] of samples){
     const g=makeBuilding(kind);g.position.set(x-(SIZE-1)/2,0,-z+(SIZE-1)/2);g.userData.tileX=x;g.userData.tileZ=z;placed.push(g);
   }
