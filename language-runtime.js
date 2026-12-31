@@ -1,123 +1,60 @@
-/* EVERDREAM unified bilingual runtime.
- * Uses a free public translation endpoint for visible UI text; user-entered content is never sent.
- */
-(function(){
-"use strict";
-const KEY="everdream-language";
-const CACHE="everdream-translation-cache-v1";
-let lang=localStorage.getItem(KEY)==="en"?"en":"zh";
-const originalNodes=new WeakMap();
-const originalAttrs=new WeakMap();
-const cache=new Map();
-let queue=[],running=0,scheduled=false,failed=0,batchMode=true,overlay=null;
-const MAX_WORKERS=3;
-const excluded="SCRIPT,STYLE,NOSCRIPT,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,KBD,SAMP";
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
-function cacheKey(text,target){return target+":"+hash(text);}
-function getCached(text,target){
- const k=cacheKey(text,target);
- if(cache.has(k))return cache.get(k);
- try{const v=localStorage.getItem(CACHE+":"+k);if(v){cache.set(k,v);return v;}}catch(e){}
- return null;
-}
-function putCached(text,target,value){
- const k=cacheKey(text,target);cache.set(k,value);
- try{localStorage.setItem(CACHE+":"+k,value);}catch(e){}
-}
-function shouldTranslate(text){
- const s=text.trim();
- if(!s||s.length<2||/^([0-9\s.,:;!?+\-=/()%#*]+)$/.test(s))return false;
- if(!/[A-Za-z\u00C0-\u024F]/.test(s))return false;
- if(s.length>700)return false;
- return true;
-}
-function translateRemote(text,target){
- const params=new URLSearchParams({client:"gtx",sl:"auto",tl:target==="zh"?"zh-CN":"en",dt:"t",q:text});
- return fetch("https://translate.googleapis.com/translate_a/single?"+params.toString(),{method:"GET",mode:"cors",credentials:"omit"})
- .then(r=>{if(!r.ok)throw Error("translation endpoint "+r.status);return r.json();})
- .then(data=>{
-   const result=(data[0]||[]).map(part=>part&&part[0]||"").join("");
-   if(!result)throw Error("empty translation");
-   putCached(text,target,result);
-   return result;
- });
-}
-function enqueue(text,target,apply){
- const cached=getCached(text,target);
- if(cached!==null){apply(cached);return;}
- if(batchMode)showLanguageOverlay();
- if(queue.some(x=>x.text===text&&x.target===target)){queue.find(x=>x.text===text&&x.target===target).callbacks.push(apply);return;}
- queue.push({text,target,callbacks:[apply]});pump();
-}
-function showLanguageOverlay(){
- if(overlay||!document.body||window!==window.top||document.body.classList.contains("game-shell"))return;
- overlay=document.createElement("div");overlay.id="everdream-language-loading";
- overlay.textContent=lang==="zh"?"正在统一页面语言…":"Applying your language…";
- Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"2147483647",display:"grid",placeItems:"center",background:"rgba(8,14,30,.94)",color:"#f4e6c2",font:"500 15px system-ui,sans-serif",letterSpacing:".04em",textAlign:"center",padding:"24px"});
- document.body.appendChild(overlay);
-}
-function finishBatch(){if(batchMode&&queue.length===0&&running===0){if(overlay){overlay.remove();overlay=null;}batchMode=false;}}
-function pump(){
- while(running<MAX_WORKERS&&queue.length){
-  const item=queue.shift();running++;
-  translateRemote(item.text,item.target).then(result=>item.callbacks.forEach(fn=>fn(result))).catch(()=>{
-    failed++;item.callbacks.forEach(fn=>fn(null));
-  }).finally(()=>{running--;pump();finishBatch();});
+// Native page strings live in app, realm and guides. Only translate known UI labels in hosted frames.
+(()=>{
+ const key="everdream-language",embedded=window!==window.top;
+ let lang=localStorage.getItem(key)==="en"?"en":"zh";
+ const words={
+ "Score":"得分","Time":"时间","Best":"最佳","Best score":"最高分","High score":"最高分","Moves":"步数","Level":"关卡","Lives":"生命","Round":"回合","Turns":"轮次","Points":"分数","Time left":"剩余时间","Player":"玩家","Player 1":"玩家一","Player 2":"玩家二","Your turn":"轮到你了","You":"你","AI":"电脑","vs AI":"对战电脑","AI thinking":"电脑思考中","2P":"双人","2 Players":"两人对战","Difficulty":"难度","Easy":"简单","Med":"普通","Medium":"普通","Normal":"普通","Hard":"困难","Mode":"模式","Classic":"经典","Start":"开始","Start game":"开始游戏","Play":"开始","Play again":"再玩一次","New game":"新游戏","Restart":"重新开始","Reset":"重置","Pause":"暂停","Paused":"已暂停","Resume":"继续","Continue":"继续","Game over":"游戏结束","You win":"你赢了","You lose":"你输了","You lost":"你输了","Draw":"平局","Victory":"胜利","Defeat":"失败","Try again":"再试一次","Help":"帮助","How to play":"玩法说明","Hint":"提示","Solve":"求解","Share":"分享","Close":"关闭","Next":"下一步","Back":"返回","Submit":"提交","Clear":"清空","Shuffle":"打乱","Undo":"撤销","Settings":"设置","Sound":"音效","Music":"音乐","Confirm":"确认","Cancel":"取消","Save":"保存","Correct":"正确","Wrong":"错误","Answer":"答案","Question":"问题","Skip":"跳过","Rotate":"旋转","Delete all dolls":"删除全部人偶","Create A New Doll":"创建人偶","Save Dolls":"保存人偶","Save As image":"保存图片","Switch Doll":"切换人偶","Toggle Multiselect":"切换多选","Hair":"发型","Dress":"服装","Face":"脸部","Shoes":"鞋子","Accessory":"配饰","结束一天":"End day","收获":"Harvest","播种":"Plant","本地游戏":"Local game","开始对局":"Start match","重新开始":"Restart"
+ };
+ const map=new Map(Object.entries(words).map(([k,v])=>[k.toLowerCase(),v]));
+ function translate(s){
+  if(typeof s!=="string")return s;
+  if(lang==="en")return /[\u4e00-\u9fff]/.test(s)?s.replace(/^\s*(\S+)\s*$/,(_,v)=>map.get(v)||_):s;
+  return s.replace(/^([^a-zA-Z\u4e00-\u9fff]*)([a-zA-Z][a-zA-Z ]*?[a-zA-Z0-9]|2P)([!:：. …\d/\-]*)$/i,(all,a,k,b)=>{
+   const value=map.get(k.toLowerCase());
+   return value?a+value+b:all;
+  });
  }
-}
-function targetLang(){return lang==="zh"?"zh":"en";}
-function unavailable(){return lang==="zh"?"翻译暂不可用":"Translation unavailable";}
-function translateTitle(){const title=document.title;if(!shouldTranslate(title))return;enqueue(title,targetLang(),result=>{if(result)document.title=result;else document.title=unavailable();});}
-function translateTextNode(node){
- if(!node||!node.parentElement||node.parentElement.closest(excluded+" ,[data-no-translate]"))return;
- if(!originalNodes.has(node))originalNodes.set(node,node.nodeValue);
- const original=originalNodes.get(node);
- if(!shouldTranslate(original))return;
- const target=targetLang();
- enqueue(original,target,result=>{
-  if(!node.isConnected)return;
-  if(result){if(node.nodeValue!==result)node.nodeValue=result;}
-  // Keep the original text on failure. Rewriting it would requeue the same request.
- });
-}
-function translateAttribute(el,attr){
- const key=attr;
- let values=originalAttrs.get(el);if(!values){values={};originalAttrs.set(el,values);}
- if(!(key in values))values[key]=el.getAttribute(attr)||"";
- const original=values[key];if(!shouldTranslate(original))return;
- enqueue(original,targetLang(),result=>{
-  if(el.isConnected){const value=result||unavailable();if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
- });
-}
-function scan(root){
- if(!root)return;
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- let node;while((node=walker.nextNode()))translateTextNode(node);
- if(root.nodeType===1){
-  ["placeholder","title","aria-label","alt"].forEach(a=>{if(root.hasAttribute(a))translateAttribute(root,a);});
-  root.querySelectorAll("[placeholder],[title],[aria-label],[alt]").forEach(el=>["placeholder","title","aria-label","alt"].forEach(a=>{if(el.hasAttribute(a))translateAttribute(el,a);}));
+ const saved=new WeakMap();
+ function update(node){
+  if(!node.parentElement||node.parentElement.closest("script,style,textarea,code,pre,[contenteditable],[data-no-translate]"))return;
+  const old=saved.get(node),current=node.data;
+  const raw=old&&old.out===current?old.raw:current,out=translate(raw);
+  if(raw!==out||old)saved.set(node,{raw,out});
+  if(current!==out)node.data=out;
  }
-}
-function setLanguage(next){
- if(next!=="zh"&&next!=="en")return;
- lang=next;batchMode=true;
- document.documentElement.lang=lang==="zh"?"zh-CN":"en";
- try{localStorage.setItem(KEY,lang);}catch(e){}
- translateTitle();
+ function scan(root){
+  if(!root||!embedded)return;
+  if(root.nodeType===3)return update(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())update(walker.currentNode);
+ }
+ function setLanguage(next){
+  if(!["en","zh"].includes(next))return;
+  const changed=lang!==next;lang=next;
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  if(localStorage.getItem(key)!==lang)localStorage.setItem(key,lang);
+  if(changed){scan(document.body);document.dispatchEvent(new CustomEvent("everdream:language",{detail:{language:lang}}))}
+ }
+ window.EVERDREAM_I18N={get language(){return lang},setLanguage,refresh:()=>scan(document.body),translate:async s=>translate(s)};
+ setLanguage(lang);
+ addEventListener("storage",e=>{if(e.key===key)setLanguage(e.newValue)});
+ addEventListener("message",e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==="EVERDREAM_LANGUAGE")setLanguage(e.data.language)});
+ addEventListener("everdream:language-change",e=>setLanguage(e.detail?.language));
+ if(!embedded)return;
  scan(document.body);
- finishBatch();
- document.dispatchEvent(new CustomEvent("everdream:language",{detail:{language:lang}}));
-}
-window.EVERDREAM_I18N={get language(){return lang;},setLanguage,refresh:()=>scan(document.body),translate:text=>new Promise(resolve=>enqueue(String(text),targetLang(),resolve))};
-window.addEventListener("storage",e=>{if(e.key===KEY)setLanguage(e.newValue);});
-window.addEventListener("message",e=>{if(e.data&&e.data.type==="EVERDREAM_LANGUAGE")setLanguage(e.data.language);});
-window.addEventListener("everdream:language-change",e=>setLanguage(e.detail&&e.detail.language));
-document.addEventListener("DOMContentLoaded",()=>{translateTitle();scan(document.body);});
-if(document.body){document.documentElement.lang=lang==="zh"?"zh-CN":"en";translateTitle();scan(document.body);finishBatch();}
-if(document.documentElement){
- new MutationObserver(records=>records.forEach(record=>{
-  if(record.type==="characterData")translateTextNode(record.target);
-  else record.addedNodes.forEach(node=>{if(node.nodeType===3)translateTextNode(node);else if(node.nodeType===1)scan(node);});
- })).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-}
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(r.type==="characterData")update(r.target);
+   else for(const n of r.addedNodes)if(n.isConnected)scan(n);
+  }
+ }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ // Translate a small, known set of HUD labels only. Leave puzzle text untouched.
+ if(location.pathname.includes("/pixel-arcade/")&&window.CanvasRenderingContext2D){
+  for(const method of ["fillText","strokeText"]){
+   const proto=CanvasRenderingContext2D.prototype,draw=proto[method];
+   proto[method]=function(text,...args){
+    return draw.call(this,/^(?:score|level|best|time|game over|paused|you win|you lose|lives)\b/i.test(text)?translate(text):text,...args);
+   };
+  }
+ }
 })();
