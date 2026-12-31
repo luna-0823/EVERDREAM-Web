@@ -13,7 +13,7 @@
 - 当前 `pending`：182款。
 - 其中179款仍缺少至少一项专属说明字段；另有此前已检查但存在规则差异的3款继续保留 `pending`。
 
-本批仅更新以下25条 `guides.js` 记录的中英文说明、设备判断和状态；其他游戏记录未修改。
+本批仅更新以下25条 `guides.js` 记录的中英文说明、设备判断和状态；其他游戏记录未修改。完成主批次后，又根据源码补充了国家轮廓连胜分、五骰计分类别分值和法克尔组合分值，未改变记录数量。
 
 ## 本批游戏
 
@@ -78,16 +78,16 @@
 ## GitHub 同步与部署
 
 ### 私人仓库 EVERDREAM
-- 玩法说明提交：`12d396e80c06f87aff95244b1e1536b77201d776`
+- 玩法说明提交：`c63291266e2efbd98f0574658715c30deaf5f8b7`
 - CI 工作流提交：`1668d8d6deb7b7022d23976ea76d261f1728adb4`
 - Actions：成功
-- Run：https://github.com/luna-0823/EVERDREAM/actions/runs/52915967403
+- Run：https://github.com/luna-0823/EVERDREAM/actions/runs/52916449919
 
 ### 公开仓库 EVERDREAM-Web
-- 玩法说明同步提交：`300aa5a19c57efe044d2a370d943d9d3c230f978`
+- 玩法说明同步提交：`183e14d2f62b5f5507507921039a113caad0f624`
 - CI 工作流提交：`3d1782f076af1211fe6d6f91f4a8fe951ebc2f05`
 - Pages：部署成功
-- Run：https://github.com/luna-0823/EVERDREAM-Web/actions/runs/52915991877
+- Run：https://github.com/luna-0823/EVERDREAM-Web/actions/runs/52916467332
 
 已核对 `guides.js`、`verify-guides.cjs`、`native-help.js`、`game.html`、`language-runtime.js`、`index.html`、`realm.html`、`styles.css`，两仓库内容一致。部署任务日志确认线上构建使用本批最新说明数据。
 
