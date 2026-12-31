@@ -302,20 +302,39 @@ $('remove-building').addEventListener('click',()=>{
 });
 $('reset').addEventListener('click',reset);
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+let suppressClick = false;
+renderer.domElement.style.touchAction = 'none';
 renderer.domElement.addEventListener('pointerdown',e=>{
-  if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY,yaw,pitch};renderer.domElement.setPointerCapture(e.pointerId);}
+  if(e.button===2||e.button===1||e.pointerType==='touch'||e.button===0){
+    drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,yaw,pitch,moved:false,pointerId:e.pointerId};
+    try{renderer.domElement.setPointerCapture(e.pointerId);}catch{}
+  }
 });
 renderer.domElement.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  yaw=drag.yaw-(e.clientX-drag.x)*0.008;
-  pitch=THREE.MathUtils.clamp(drag.pitch+(e.clientY-drag.y)*0.006,0.35,1.25);
-  updateCamera();
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;
+  if(drag.moved){
+    yaw-=dx*0.008;
+    pitch=THREE.MathUtils.clamp(pitch+dy*0.006,0.35,1.25);
+    updateCamera();
+  }
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
 });
-renderer.domElement.addEventListener('pointerup',()=>{drag=null;});
+function endOrbit(e){
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  suppressClick=drag.moved;
+  drag=null;
+}
+renderer.domElement.addEventListener('pointerup',endOrbit);
+renderer.domElement.addEventListener('pointercancel',endOrbit);
 renderer.domElement.addEventListener('wheel',e=>{
   e.preventDefault();radius=THREE.MathUtils.clamp(radius+e.deltaY*0.025,18,55);updateCamera();
 },{passive:false});
-renderer.domElement.addEventListener('click',e=>{if(!drag)pick(e);});
+renderer.domElement.addEventListener('click',e=>{
+  if(suppressClick){suppressClick=false;return;}
+  pick(e);
+});
 window.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='q'){rotation=(rotation+3)%4;message.textContent='建筑预览方向 '+rotation*90+'°';}
   if(e.key.toLowerCase()==='e'){rotation=(rotation+1)%4;message.textContent='建筑预览方向 '+rotation*90+'°';}
